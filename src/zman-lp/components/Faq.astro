@@ -1,13 +1,21 @@
 ---
-import { config as C } from "../data/config.js";
-import { products as P } from "../data/products.js";
-import { money, shipLong, shipShort, shipMicro, waHref, cities, faqItems } from "../lib/copy.js";
+// « Questions fréquentes » : contenu du CMS (Site web → FAQ), questions actives dans leur ordre, pour la collection affichée.
+// Aucune question (ou CMS injoignable) : la section n'est pas rendue. {whatsapp} dans une réponse devient le lien WhatsApp.
+import { waHref } from "../lib/copy.js";
+import { cmsEnabled, fetchFaqs } from "../../lib/cms";
+interface Props { collection: string }
+const { collection } = Astro.props;
+const faqs = cmsEnabled ? await fetchFaqs(collection).catch(() => []) : [];
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const answerHtml = (p: string) => esc(p).replace(/\n/g, "<br>").replace(/\{whatsapp\}/g, `<a href="${esc(waHref())}" target="_blank" rel="noopener">WhatsApp</a>`);
 ---
-<section class="faq" id="faq" aria-labelledby="h-faq">
-      <h2 id="h-faq">Questions fréquentes.</h2>
-      <div id="faq-list">
-      {faqItems().map(([q, a]) => (
-        <details name="questions-zman"><summary>{q}</summary><p set:html={a} /></details>
+{faqs.length > 0 && (
+  <section class="faq" id="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">Questions fréquentes.</h2>
+    <div id="faq-list">
+      {faqs.map((f) => (
+        <details name="questions-faq"><summary>{f.question}</summary>{f.answer.map((p) => <p set:html={answerHtml(p)} />)}</details>
       ))}
     </div>
-    </section>
+  </section>
+)}

@@ -22,3 +22,9 @@ export function specsHtml(m) {
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\n+/g, "<br>")}</dd></div>`)
     .join("");
 }
+
+/** Description complète du CMS en paragraphes (séparés par une ligne vide). Vide : la carte n'affiche que les atouts. */
+export function descHtml(m) {
+  return String(m.description || "").split(/\n{2,}/).map((t) => t.trim()).filter(Boolean)
+    .map((t) => `<p>${esc(t).replace(/\n+/g, "<br>")}</p>`).join("");
+}

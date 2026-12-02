@@ -4,7 +4,9 @@ import * as L from "../lib/logic.js";
 import { analytics as A } from "../lib/events.js";
 import { crmReady, placeOrder, checkPromo } from "../lib/crm.js";
 import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
-import { specsHtml } from "../lib/details.js";
+import { specsHtml, descHtml } from "../lib/details.js";
+import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
+import { showcaseVideos, videosHtml } from "../lib/videos.js";
 
 (function () {
   if (!document.querySelector("#order-form") || !document.querySelector("#g-track")) return;
@@ -16,11 +18,18 @@ import { specsHtml } from "../lib/details.js";
   // Sans CRM (dev local), la config reste la référence.
   var DUO_ELIGIBLE = null; // slugs éligibles, null = tous
   if (crmReady) {
-    var crmOffer = JSON.parse((document.getElementById("crm-offer") || {}).textContent || "null");
-    C.offers = crmOffer
-      ? C.offers.map(function (o) { return o.id === "duo" ? Object.assign({}, o, { discountPercent: crmOffer.percent, code: crmOffer.code, badge: crmOffer.badge || "", secondOnly: !!crmOffer.second_item_only }) : o; })
-      : C.offers.filter(function (o) { return o.id !== "duo"; });
-    if (crmOffer && crmOffer.products.length) DUO_ELIGIBLE = crmOffer.products;
+    // Cartes du CRM (Ventes → Offres, type Bundle, dans leur ordre) : la page a deux emplacements, 1 sac et 2 sacs.
+    // 1 sac : première offre sans réduction pour 1 article. 2 sacs : première offre avec réduction (2ᵉ sac ou lot de 2).
+    var cms = JSON.parse((document.getElementById("crm-offers") || {}).textContent || "[]") || [];
+    var cmsSingle = cms.filter(function (o) { return o.quantity === 1 && !(o.percent > 0); })[0];
+    var cmsDuo = cms.filter(function (o) { return o.percent > 0 && o.code && (o.second_item_only || o.quantity >= 2); })[0];
+    var fromCms = function (o, id, qty) {
+      return { id: id, qty: qty, title: o.title, discountPercent: o.percent || 0, code: o.code || "", badge: o.badge || "", defaultSelected: !!o.default_selected, secondOnly: !!o.second_item_only, subtitle: o.subtitle || "", advantage: o.advantage || "", order: cms.indexOf(o) };
+    };
+    var single = cmsSingle ? fromCms(cmsSingle, "simple", 1) : C.offers.filter(function (o) { return o.id === "simple"; })[0];
+    C.offers = [single, cmsDuo && fromCms(cmsDuo, "duo", 2)].filter(Boolean)
+      .sort(function (a, b) { return (a.order == null ? -1 : a.order) - (b.order == null ? -1 : b.order); });
+    if (cmsDuo && cmsDuo.products.length) DUO_ELIGIBLE = cmsDuo.products;
   }
   var duoEligible = function (m) { return !!m && (!DUO_ELIGIBLE || DUO_ELIGIBLE.indexOf(m.slug) !== -1); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -93,12 +102,20 @@ import { specsHtml } from "../lib/details.js";
     $("#h1-main").textContent = parts[0]; var sub = $("#h1-sub"); sub.textContent = "";
     // "&" upright: the italic ampersand reads like "Et" to some customers.
     parts.slice(1).join(" – ").split("&").forEach(function (t, i) { if (i) { var a = document.createElement("span"); a.className = "amp"; a.textContent = "&"; sub.append(a); } sub.append(t); });
-    var lede = $("#lede"); lede.textContent = m.officialDescription || m.tagline || ""; lede.hidden = !lede.textContent;
+    var rvp = $("#rv-product"); if (rvp) rvp.textContent = m.name;
+    var lede = $("#lede"); lede.textContent = m.tagline || ""; lede.hidden = !lede.textContent;
+    var dd = $("#d-desc"); dd.innerHTML = descHtml(m); dd.hidden = !dd.innerHTML;
     var bl = $("#benefits");
     bl.innerHTML = (m.benefits || []).map(function (b) { return "<li><span class=\"b-icon\">" + (b.icon || "") + "</span><span><strong>" + esc(b.title) + "</strong>" + (b.description ? '<span class="b-desc">' + esc(b.description) + "</span>" : "") + "</span></li>"; }).join("");
     bl.hidden = !(m.benefits || []).length;
+    $("#acc-desc").hidden = dd.hidden && bl.hidden;
+    var vl = $("#vcards-list");
+    if (vl) {
+      vl.querySelectorAll("video").forEach(function (v) { v.pause(); });
+      vl.innerHTML = videosHtml(showcaseVideos(m));
+    }
     var specs = $("#specs");
-    if (specs) { specs.innerHTML = specsHtml(m); $("#details").hidden = !specs.innerHTML; $("#d-model").textContent = m.name; }
+    if (specs) { specs.innerHTML = specsHtml(m); $("#details").hidden = !specs.innerHTML; }
 
     var track = $("#g-track");
     track.innerHTML = m.images.map(function (im, i) {
@@ -137,34 +154,32 @@ import { specsHtml } from "../lib/details.js";
   if (Number.isInteger(C.shipping.sameDayCutoffHour)) setInterval(updateDispatch, 1000);
   async function loadReviews(m) {
     document.getElementById("review-schema")?.remove();
-    const section = $("#avis"), link = $("#rating-link");
-    section.hidden = link.hidden = true; $("#rating-fallback").hidden = false;
-    if (!crmReady) return;
+    const link = $("#rating-link"), car = $("#tcar");
+    const show = (on) => { link.hidden = car.hidden = !on; };
+    if (!crmReady) return show(false);
     try {
       const response = await fetch(crmUrl("/reviews?product=" + encodeURIComponent(m.slug)), {signal:AbortSignal.timeout(5000)});
-      if (!response.ok) return;
+      if (!response.ok) return show(false);
       const data = await response.json();
       if (state.modelId !== m.id) return;
-      const reviews = data.reviews.filter(r => r.verified && r.author && r.text);
-      if (!reviews.length) return;
-      const rated = reviews.filter(r => r.rating >= 1 && r.rating <= 5);
-      const average = Number(data.average) || (rated.length && rated.reduce((sum,r) => sum + r.rating, 0) / rated.length);
-      const total = Math.max(Number(data.count) || 0, reviews.length);
-      const summary = (average ? "★ " + average.toLocaleString("fr-FR",{maximumFractionDigits:1}) + " · " : "") + total + (total === 1 ? " avis vérifié" : " avis vérifiés");
-      $("#review-summary").textContent = summary; link.innerHTML = (average ? '<span class="rl-stars" aria-hidden="true">★★★★★</span> ' : "") + summary.replace("★ ", ""); $("#rating-fallback").hidden = true;
-      $("#review-list").innerHTML = reviews.map(r => '<article><strong>' + esc(r.author) + '</strong> · ' + esc(m.colorLabel) + ' · ' + localDate(new Date(r.date)) + '<p>Achat vérifié</p><blockquote>' + esc(r.text) + '</blockquote>' + (r.photo?.url ? '<img loading="lazy" width="160" height="160" src="' + esc(r.photo.url) + '" alt="Photo du sac partagée par la cliente">' : '') + '</article>').join("");
-      if (average) {
+      const s = reviewStats(data);
+      if (!s.count) return show(false);
+      link.innerHTML = ratingHtml(s);
+      $("#tcar-track").innerHTML = slidesHtml(s); $("#tcar-track").scrollLeft = 0;
+      // Données structurées : seulement les avis liés à une vraie commande (pas de note agrégée sur des témoignages recopiés).
+      const verified = s.rated.filter(r => r.verified);
+      if (verified.length) {
         const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
         const product = graph.find(p => p.url === m.url);
         if (product) {
           const schema = document.createElement("script");
           schema.type = "application/ld+json"; schema.id = "review-schema";
-          schema.textContent = JSON.stringify({"@context":"https://schema.org", "@id":product.url, "@type":"Product",name:m.name,aggregateRating:{"@type":"AggregateRating",ratingValue:Number(average.toFixed(1)),reviewCount:rated.length}});
+          schema.textContent = JSON.stringify({"@context":"https://schema.org", "@id":product.url, "@type":"Product",name:m.name,aggregateRating:{"@type":"AggregateRating",ratingValue:Number((verified.reduce((t,r)=>t+r.rating,0)/verified.length).toFixed(1)),reviewCount:verified.length}});
           document.head.append(schema);
         }
       }
-      section.hidden = link.hidden = false;
-    } catch { /* Missing public reviews leave both surfaces hidden. */ }
+      show(true);
+    } catch { show(false); }
   }
   function updateGalleryUI() {
     var m = byId(state.modelId);
@@ -256,16 +271,31 @@ import { specsHtml } from "../lib/details.js";
   }
 
   /** Cartes d'offre (formulaire et hero). Le code promo de l'offre est appliqué sans être montré à la cliente. */
+  /** Texte d'une carte écrit dans le CRM : HTML échappé, puis les repères remplacés ({prix}, {pourcentage}…). */
+  function fillOffer(text, o, t) {
+    var pct = offerPercent(o), discounted = pct > 0;
+    var vals = {
+      prix: '<b class="' + (discounted ? "offer-total" : "offer-unit") + '">' + money(discounted ? t.total : t.subtotal) + "</b>",
+      prix_barre: '<s class="offer-sub">' + money(t.subtotal) + "</s>",
+      pourcentage: String(pct), quantite: String(o.qty), collection: esc(BRAND), livraison: esc(shipFrag),
+    };
+    // Le pourcentage est mis en avant avec son signe et « % » (« −20 % ») quand ils l'entourent dans le texte.
+    return esc(text)
+      .replace(/([−-]?)\{pourcentage\}((?:\s|&nbsp;)*%)?/g, function (_, sign, unit) { return '<b class="offer-pct">' + sign + pct + (unit ? "\u00a0%" : "") + "</b>"; })
+      .replace(/\{(prix_barre|prix|quantite|collection|livraison)\}/g, function (_, k) { return vals[k]; });
+  }
+  /** Cartes d'offre (formulaire et hero). Le code promo de l'offre est appliqué sans être montré à la cliente. */
   function offerCards(name, prefix) {
     return OFFERS.filter(offerAvailable).map(function (o) {
-      var t = offerTotal(o), unit = byId(state.modelId).price, id = prefix + o.id, lines;
+      var t = offerTotal(o), id = prefix + o.id, lines;
       if (offerPercent(o) > 0) {
-        var adv = o.secondOnly ? "−" + offerPercent(o) + " % sur le 2ᵉ sac" : offerPercent(o) + " % de réduction automatique";
-        lines = '<span class="offer-line">' + o.qty + " Sacs " + BRAND + " au choix.</span>" +
-          '<span class="offer-line offer-adv"><b>Avantage :</b> ' + shipFrag + " + " + adv + ".</span>" +
+        var sub = o.subtitle || "{quantite} Sacs {collection} au choix.";
+        var adv = o.advantage || "{livraison} + " + (o.secondOnly ? "−{pourcentage} % sur le 2ᵉ sac" : "{pourcentage} % de réduction automatique");
+        lines = '<span class="offer-line">' + fillOffer(sub, o, t) + "</span>" +
+          '<span class="offer-line offer-adv"><b>Avantage :</b> ' + fillOffer(adv, o, t) + (/[.!?]\s*$/.test(adv) ? "" : ".") + "</span>" +
           '<span class="offer-line offer-est">Total : <b class="offer-total">' + money(t.total) + '</b> au lieu de <s class="offer-sub">' + money(t.subtotal) + "</s>.</span>";
       } else {
-        lines = '<span class="offer-line">' + o.qty + " Sac " + BRAND + " au choix : <b class=\"offer-unit\">" + money(unit * o.qty) + "</b> (+ " + shipFrag + ").</span>";
+        lines = '<span class="offer-line">' + fillOffer(o.subtitle || "{quantite} Sac {collection} au choix : {prix} (+ {livraison}).", o, t) + "</span>";
       }
       return '<div class="offer"><input class="offer-input" type="radio" name="' + name + '" id="' + id + '" value="' + o.id + '"' + (o.id === state.offerId ? " checked" : "") + ">" +
         '<label class="offer-card' + (o.badge ? " is-reco" : "") + '" for="' + id + '"><span class="offer-dot" aria-hidden="true"></span><span class="offer-body">' +
@@ -878,6 +908,45 @@ import { specsHtml } from "../lib/details.js";
     });
     A.track("ViewContent", content(byId(start), 1)); // chaque visiteur qui arrive sur la page = ViewContent (une seule fois)
   }
+  /* ---------- Avis : formulaire « Donnez votre avis » (POST /reviews, en attente de validation dans le CMS) ---------- */
+  function initReviewForm() {
+    var form = $("#review-form"); if (!form) return;
+    var ERR = { invalid_author: ["author", "Indiquez votre prénom."], invalid_text: ["text", "Écrivez au moins quelques mots (10 caractères)."], invalid_rating: ["rating", "Choisissez une note."] };
+    function fieldErr(k, msg) {
+      var e = $("#e-rv-" + k); e.textContent = msg || ""; e.hidden = !msg;
+      var input = k === "rating" ? null : $("#rv-" + k); if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+    }
+    form.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      var rating = Number((form.querySelector("input[name=rating]:checked") || {}).value || 0);
+      var author = $("#rv-author").value.trim(), text = $("#rv-text").value.trim(), alert = $("#rv-alert");
+      alert.hidden = true;
+      fieldErr("rating", rating ? "" : ERR.invalid_rating[1]);
+      fieldErr("author", author.length >= 2 ? "" : ERR.invalid_author[1]);
+      fieldErr("text", text.length >= 10 ? "" : ERR.invalid_text[1]);
+      var first = (!rating && form.querySelector("input[name=rating]")) || form.querySelector('[aria-invalid="true"]');
+      if (first) { first.focus(); return; }
+      if (!crmReady) { alert.textContent = "Les avis ne peuvent pas être envoyés en mode démonstration."; alert.hidden = false; return; }
+      var btn = $("#rv-submit"); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Envoi…";
+      try {
+        var res = await fetch(crmUrl("/reviews"), { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
+          body: JSON.stringify({ product: byId(state.modelId).slug, author: author, text: text, rating: rating, website: $("#rv-website").value }) });
+        var body = await res.json().catch(function () { return null; });
+        if (!res.ok) {
+          var known = body && ERR[body.error];
+          if (known) { fieldErr(known[0], known[1]); return; }
+          throw new Error(body && body.error || "server_error");
+        }
+        form.hidden = true; $("#rv-done").hidden = false; $("#rv-done").focus();
+      } catch (e) {
+        alert.textContent = "Votre avis n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.";
+        alert.hidden = false;
+      } finally {
+        btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "Envoyer mon avis";
+      }
+    });
+  }
+  initReviewForm();
   init();
 })();
 

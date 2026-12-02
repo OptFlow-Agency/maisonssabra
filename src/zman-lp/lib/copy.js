@@ -14,18 +14,6 @@ export const waHref = (msg) => "https://wa.me/" + C.contact.whatsappNumber + (ms
 
 export const cities = ["Casablanca","Rabat","Marrakech","Fès","Tanger","Agadir","Meknès","Oujda","Kénitra","Tétouan","Salé","Témara","Mohammedia","El Jadida","Béni Mellal","Nador","Settat","Safi","Essaouira","Laâyoune","Dakhla","Errachidia","Khouribga","Larache","Ouarzazate","Taza","Al Hoceïma"];
 
-export function faqItems() {
-  return [
-    ["Puis-je ouvrir le colis avant de payer ?", "Oui. Vous inspectez le sac avec le livreur et vous ne payez que s’il vous plaît."],
-    ["Livrez-vous dans ma ville ?", "Livraison gratuite partout au Maroc. Délai : [À CONFIRMER]."],
-    ["Et si la couleur ne me convient pas ?", "Retour ou échange possible sous 3 jours."],
-    ["Les couleurs sont-elles fidèles aux photos ?", "[À CONFIRMER : photo ou vidéo réelle de la pièce par WhatsApp avant expédition]"],
-    ["Comment entretenir le velours brodé ?", "[À CONFIRMER]"],
-    ["Puis-je l’offrir ?", "Oui, l’écrin est offert. [À CONFIRMER : carte message]"],
-    ["Comment vous joindre ?", '<a href="' + waHref() + '">Sur WhatsApp, 7j/7.</a>'],
-  ];
-}
-
 /** JSON-LD Product/Offer (sans note, stock ni livraison inventés). */
 export function productJsonLd(origin, list = P) {
   const abs = (src) => (/^https?:/.test(src) ? src : new URL(src, origin).href);

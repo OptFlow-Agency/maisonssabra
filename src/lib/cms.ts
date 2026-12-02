@@ -36,7 +36,11 @@ export type CmsProduct = {
 };
 
 export type CmsOffer = {
-  id: string; title: string; type: "bundle" | "upsell"; quantity: number; percent: number; code: string; second_item_only: boolean;
+  id: string; title: string; type: "bundle" | "upsell"; quantity: number; percent: number;
+  /** Null for an undiscounted card (e.g. « 1 sac »): nothing to send with the order. */
+  code: string | null; second_item_only: boolean;
+  /** Card copy written in the CMS, with placeholders ({prix}, {pourcentage}…). Null: the standard wording. */
+  subtitle?: string | null; advantage?: string | null;
   min_subtotal: number | null; badge: string | null; default_selected: boolean; duration_seconds: number | null;
   /** Eligible product slugs. Empty: every product. */
   products: string[]; ends_at: string | null;
@@ -132,6 +136,9 @@ export const fetchPromos = () => cached("promos", TTL, () => request<CmsPromo[]>
 export const fetchCollections = () => cached("collections", TTL, () => request<CmsCollection[]>("collections"));
 export const fetchContent = (placement: string) => cached(`content${placement}`, TTL, () => request<CmsSection[]>(`content?placement=${encodeURIComponent(placement)}`));
 export const fetchStories = (kind: string) => cached(`stories${kind}`, TTL, () => request<CmsStory[]>(`stories?kind=${encodeURIComponent(kind)}`));
+/** Product-page FAQ (CMS « FAQ »): active questions in order, for one collection. Answers are paragraphs of plain text. */
+export type CmsFaq = { question: string; answer: string[] };
+export const fetchFaqs = (collection: string) => cached(`faqs${collection}`, TTL, () => request<CmsFaq[]>(`faqs?collection=${encodeURIComponent(collection)}`));
 export const fetchReviews = (product?: string) => cached(`reviews${product ?? ""}`, TTL, () => request<CmsReviews>(`reviews${product ? `?product=${encodeURIComponent(product)}` : ""}`));
 
 export type CartItem = { slug: string; qty: number; variant?: string };

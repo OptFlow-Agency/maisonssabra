@@ -37,6 +37,10 @@ function toModel(row) {
     tagline: row.short_description || "",
     blurb: row.short_description || "",
     officialDescription: row.description || row.short_description || "",
+    // Description complète du CMS : carte « Description » de la fiche.
+    description: row.description || "",
+    // Vidéos « Le sac en mouvement » du produit (CMS, 5 Mo max chacune). Vide : section masquée.
+    videos: (row.videos || []).filter((v) => v.url).map((v) => ({ url: v.url, poster: v.poster, caption: v.caption, width: v.width, height: v.height })),
     // icon : SVG Lucide choisi dans le CRM (champ « icon »), coche par défaut — même jeu que la fiche produit.
     benefits: (row.benefits || []).map((b) => ({ title: b.title, description: b.description, icon: benefitIcon(b.icon) })),
     materials: d.materials || null,

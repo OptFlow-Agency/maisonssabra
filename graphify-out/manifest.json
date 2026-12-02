@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   ".impeccable/hook.cache.json": {
-    "mtime": 1795690687.8233607,
-    "ast_hash": "bb429d784bef734ee0f1335665a19d7a",
+    "mtime": 1796078831.2449245,
+    "ast_hash": "3086946685f0be2b36956c8193e94935",
     "semantic_hash": ""
   },
   ".vscode/extensions.json": {
@@ -30,8 +30,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1795298552.1208487,
-    "ast_hash": "09f8d58a28837a0b0aac0745caea982f",
+    "mtime": 1795902569.926123,
+    "ast_hash": "8c302d97d8e6341bfc270c17304fc97f",
     "semantic_hash": ""
   },
   "src/components/AnnouncementBar.astro": {
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "src/lib/cms.ts": {
-    "mtime": 1795511614.2848032,
-    "ast_hash": "832fff729ea59a680612bc460b4792d1",
+    "mtime": 1796078984.8518822,
+    "ast_hash": "2fb2605c6d61b3e4ae1b382163331c60",
     "semantic_hash": ""
   },
   "src/lib/crm.ts": {
@@ -260,8 +260,8 @@
     "semantic_hash": ""
   },
   "src/lib/offer.ts": {
-    "mtime": 1795510463.6765459,
-    "ast_hash": "6c45e1dedb46aea490ba4818a01ee08a",
+    "mtime": 1796077923.3021247,
+    "ast_hash": "9ae7562e74a6427e34faf7a3fcc009aa",
     "semantic_hash": ""
   },
   "src/lib/store.ts": {
@@ -355,23 +355,23 @@
     "semantic_hash": ""
   },
   "src/zman-lp/components/Closing.astro": {
-    "mtime": 1792950513.5582306,
-    "ast_hash": "76e2de3d840df84fb5965dbdea9f3305",
+    "mtime": 1796078984.8509505,
+    "ast_hash": "6035e6ad774716904bb058ce8bb9fbdb",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Colors.astro": {
-    "mtime": 1795297813.5307584,
-    "ast_hash": "caf5204726b061e449df508447128d76",
+    "mtime": 1796078984.851487,
+    "ast_hash": "ad67682e08f3f1b1de63b098989e5f0f",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Details.astro": {
-    "mtime": 1795690376.1276724,
-    "ast_hash": "5eb8324ef6446276e61cc5eaa8b2ecf0",
+    "mtime": 1796076171.3283455,
+    "ast_hash": "004935e2dd85bb6b4511caf755c5b1f3",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Faq.astro": {
-    "mtime": 1795292563.0691159,
-    "ast_hash": "59fce182bb9019f04fed382383b8964c",
+    "mtime": 1796078984.8519893,
+    "ast_hash": "7c4949e737851fa49d2852b76e9022b2",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Finish.astro": {
@@ -380,8 +380,8 @@
     "semantic_hash": ""
   },
   "src/zman-lp/components/Hero.astro": {
-    "mtime": 1795690376.2814066,
-    "ast_hash": "929b89051b08073648a9b718e0649815",
+    "mtime": 1796078819.5731997,
+    "ast_hash": "0db9315495ec2a145d70eba7460c8b5b",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Moments.astro": {
@@ -390,8 +390,8 @@
     "semantic_hash": ""
   },
   "src/zman-lp/components/OrderForm.astro": {
-    "mtime": 1792950513.4957917,
-    "ast_hash": "171a2b9fd7a485e1c370b23f08a2ac3c",
+    "mtime": 1796078984.8502398,
+    "ast_hash": "604a2dac959b26bcfb9f50b2939b941c",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Reels.astro": {
@@ -400,13 +400,13 @@
     "semantic_hash": ""
   },
   "src/zman-lp/components/SiteFooter.astro": {
-    "mtime": 1792950513.4976206,
-    "ast_hash": "e6896ee3bf4ed92773fa3775df9f1fe5",
+    "mtime": 1796078984.8511167,
+    "ast_hash": "9bb3434bcf0c6132c1565c9b0358a881",
     "semantic_hash": ""
   },
   "src/zman-lp/components/StickyCta.astro": {
-    "mtime": 1795294378.8018,
-    "ast_hash": "a7040b983fe0a193bcb38aba7b89adbc",
+    "mtime": 1796078984.8505926,
+    "ast_hash": "a27b6050369869d05759693c244b1982",
     "semantic_hash": ""
   },
   "src/zman-lp/components/Story.astro": {
@@ -430,8 +430,8 @@
     "semantic_hash": ""
   },
   "src/zman-lp/data/products.js": {
-    "mtime": 1795690939.611431,
-    "ast_hash": "3f21acfe2b3b1bea5a974ea16e881d38",
+    "mtime": 1796077491.9070764,
+    "ast_hash": "769fb4168fadfd95b41181d450988e06",
     "semantic_hash": ""
   },
   "src/zman-lp/layouts/Layout.astro": {
@@ -440,8 +440,8 @@
     "semantic_hash": ""
   },
   "src/zman-lp/lib/copy.js": {
-    "mtime": 1795311295.2969928,
-    "ast_hash": "c17b821d46653125b721b0a640a2468a",
+    "mtime": 1796078984.8517725,
+    "ast_hash": "9580fc88d8c48cffaf3fa6e21b6dafa9",
     "semantic_hash": ""
   },
   "src/zman-lp/lib/crm.js": {
@@ -460,8 +460,8 @@
     "semantic_hash": ""
   },
   "src/zman-lp/scripts/app.js": {
-    "mtime": 1795690376.2816854,
-    "ast_hash": "50e2b3261aedffca0fa2f9d0ceec6a28",
+    "mtime": 1796078741.4083157,
+    "ast_hash": "bc1ffad5ea6bc6cb0713b1104fb01561",
     "semantic_hash": ""
   },
   "tsconfig.json": {
@@ -1535,8 +1535,8 @@
     "semantic_hash": ""
   },
   "src/zman-lp/components/ZmanPage.astro": {
-    "mtime": 1795690675.7499204,
-    "ast_hash": "39f12b86eaa4f75a82fbc88b2fb494ab",
+    "mtime": 1796078984.8520777,
+    "ast_hash": "b3d816b2d1e2e2117e6d48b230d91d50",
     "semantic_hash": ""
   },
   "docs/GUIDE.md": {
@@ -1555,13 +1555,93 @@
     "semantic_hash": ""
   },
   "src/zman-lp/lib/details.js": {
-    "mtime": 1795690398.7113855,
-    "ast_hash": "3b84c9248bd9f83d9c46b0f488e72cc3",
+    "mtime": 1796076171.328269,
+    "ast_hash": "8612e1333b082f7f15b44a695bc680a7",
     "semantic_hash": ""
   },
   "dt1280.png": {
     "mtime": 1795690401.2912357,
     "ast_hash": "48f8fa4a82b387c3addcb843dde2101c",
+    "semantic_hash": ""
+  },
+  "src/components/AdminShell.astro": {
+    "mtime": 1795902553.988427,
+    "ast_hash": "aa8f70423a8a5565d7429fb9db172423",
+    "semantic_hash": ""
+  },
+  "src/components/ProductSheet.astro": {
+    "mtime": 1795902553.9885874,
+    "ast_hash": "f556a9bc4bc5a5b1aae9accc70320786",
+    "semantic_hash": ""
+  },
+  "src/components/PromoSheet.astro": {
+    "mtime": 1795902553.988734,
+    "ast_hash": "3aa9f6f6227827daf612543e0cda80d4",
+    "semantic_hash": ""
+  },
+  "src/layouts/Admin.astro": {
+    "mtime": 1795902553.9888625,
+    "ast_hash": "f07690d8b1b8c03b9a716ae2ad0dd07e",
+    "semantic_hash": ""
+  },
+  "src/pages/admin/codes-promo.astro": {
+    "mtime": 1795902553.9890375,
+    "ast_hash": "60f745c9c1c58777b463dd8183269f79",
+    "semantic_hash": ""
+  },
+  "src/pages/admin/commandes.astro": {
+    "mtime": 1795902553.9891694,
+    "ast_hash": "ad3f0301d91e5f9bb5277954b4b8268d",
+    "semantic_hash": ""
+  },
+  "src/pages/admin/index.astro": {
+    "mtime": 1795902553.9893394,
+    "ast_hash": "97c0e93d25bbf82ff904ee7b62506b14",
+    "semantic_hash": ""
+  },
+  "src/scripts/admin/auth.ts": {
+    "mtime": 1795902553.9894783,
+    "ast_hash": "47449288f112d5b1195b8c096672f3be",
+    "semantic_hash": ""
+  },
+  "src/scripts/admin/images.ts": {
+    "mtime": 1795902553.989596,
+    "ast_hash": "b90f4552fde29d92714340e0406a3085",
+    "semantic_hash": ""
+  },
+  "src/scripts/admin/promo-sheet.ts": {
+    "mtime": 1795902553.9897316,
+    "ast_hash": "b4b4e4c07500a9decb02dbf9e676865e",
+    "semantic_hash": ""
+  },
+  "src/scripts/admin/sheet.ts": {
+    "mtime": 1795902553.9898598,
+    "ast_hash": "1823e9727bd3ea5dce9692594da7e3bb",
+    "semantic_hash": ""
+  },
+  "src/scripts/admin/supabase.ts": {
+    "mtime": 1795902553.9899921,
+    "ast_hash": "d2cfd52f45ccb379bb4bc34657d5eb53",
+    "semantic_hash": ""
+  },
+  "ic1.png": {
+    "mtime": 1795690952.3467658,
+    "ast_hash": "e99d0e8e6f568e702eb7c2df2b4ddd9e",
+    "semantic_hash": ""
+  },
+  "ic2.png": {
+    "mtime": 1795690952.4446292,
+    "ast_hash": "a58f19a50250e4f358fc7d0bd25d4d1e",
+    "semantic_hash": ""
+  },
+  "src/zman-lp/lib/reviews.js": {
+    "mtime": 1796076842.3047385,
+    "ast_hash": "dabf004b564d3c41ff022190743ed8d7",
+    "semantic_hash": ""
+  },
+  "src/zman-lp/lib/videos.js": {
+    "mtime": 1796077491.8912656,
+    "ast_hash": "2a714fc5b3ee0e5051d6b893fc6947db",
     "semantic_hash": ""
   }
 }

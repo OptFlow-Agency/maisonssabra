@@ -4,7 +4,8 @@ import { fallback, type Product } from "../data/products";
 import { checkPromo, cmsEnabled, fetchOffers, fetchProducts, fetchPromos, type CartItem, type CmsOffer, type CmsPromo } from "./cms";
 import { fromCms } from "./catalog";
 
-export type Offer = CmsOffer;
+/** A discounted CMS offer: always carries the promo code the order is sent with. */
+export type Offer = CmsOffer & { code: string };
 export type Verdict = { percent: number; discount: number };
 export type Item = CartItem;
 
@@ -17,11 +18,17 @@ export const fmtMad = (n: number) =>
  * A "2nd item −X %" code (second_item_only) wins; otherwise a plain "buy N, save X %" bundle.
  * The product page toggle, the cart drawer and the checkout all read this one offer, so they always agree.
  */
+/** The landing page's offer cards: active CMS bundles in their CMS order (empty when the CMS is unreachable). */
+export async function loadBundles(): Promise<CmsOffer[]> {
+  if (!cmsEnabled) return [];
+  try { return (await fetchOffers()).filter((o) => o.type === "bundle"); } catch { return []; }
+}
+
 export async function loadOffer(): Promise<Offer | null> {
   if (!cmsEnabled) return null;
   try {
-    const all = (await fetchOffers()).filter((o) => o.percent > 0);
-    return all.find((o) => o.second_item_only) ?? all.find((o) => o.type === "bundle" && o.quantity >= 2) ?? null;
+    const all = (await fetchOffers()).filter((o) => o.percent > 0 && !!o.code);
+    return (all.find((o) => o.second_item_only) ?? all.find((o) => o.type === "bundle" && o.quantity >= 2) ?? null) as Offer | null;
   } catch { return null; }
 }
 

@@ -458,11 +458,12 @@ body[data-view="thanks"]>*:not(#view-thanks):not(script){display:none!important}
 .g-thumb[aria-current=true]::after{background:var(--burgundy);width:20px;border-radius:8px}
 }
 .hero-panel .price-row{justify-content:flex-start;gap:16px}
-.hero-panel .lede{display:block;font-size:16px}
+.hero-panel .lede{display:block;font-size:14px;line-height:1.55;color:#3a3a3a;max-width:52ch;margin:4px 0 16px;white-space:pre-line}
 .g-slide{min-width:0}.g-slide video{width:100%;height:100%;object-fit:contain}
 .sw[data-out=true] span{text-decoration:line-through}
 .sw[data-out=true] img{opacity:.5}
-.hero-panel .order-head{margin-bottom:16px}
+.hero-panel .order-head{margin-bottom:16px;container-type:inline-size}
+.hero-panel .order-head h2{font-size:clamp(1.125rem,6.8cqi,1.75rem)}
 @media(max-width:440px){.collection-label{display:none}.support-link{margin-left:auto}}
 @media(min-width:768px) and (max-width:959px){
 .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px}
@@ -646,9 +647,10 @@ em,blockquote{font-synthesis:none}
 .vcard-play:focus-visible span{outline:3px solid var(--gold);outline-offset:3px}
 .vcard figcaption{font-size:.8rem;margin-top:6px;color:var(--espresso)}
 /* Product title: Playfair Display (the page's display face) reads better than Cormorant's thin italic at these sizes. */
-.hero-panel h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,3.6vw,50px);letter-spacing:-.005em;line-height:1.08}
-.hero-panel h1 em{font-weight:400;font-size:.56em;line-height:1.25;letter-spacing:0;margin-top:6px}
-.hero-panel h1 .amp{font-family:var(--sans);font-style:normal;font-weight:400;font-size:.88em}
+.hero-panel h1{font:500 clamp(2.25rem,3.6vw,3.125rem)/1.06 "Cormorant Garamond",Georgia,serif;letter-spacing:-.015em}
+.hero-panel h1 em{display:inline;margin:0;font:inherit;font-style:italic;color:#80632e}
+.hero-panel h1 em:not(:empty)::before{content:"— ";font-style:normal;color:var(--pdp-wine)}
+.hero-panel h1 .amp{font-style:normal}
 /* Amount saved, right under the price. */
 /* Price + saving framed like the duo card so the deal reads as one block. */
 .price-box{margin:14px 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--cream)}
@@ -675,3 +677,145 @@ em,blockquote{font-synthesis:none}
 .benefits .b-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--burgundy) 9%,transparent);color:var(--burgundy)}
 .benefits .b-icon svg{display:block;width:18px;height:18px;stroke-width:1.75}
 
+
+/* ===== Fiche produit : colonne d'achat et cartes accordéon =====
+   Ordre naturel partout : collection → titre → avis → prix → accroche → coloris → actions → cartes. */
+.hero-panel{--pdp-ink:#2a1d18;--pdp-soft:#6b5a50;--pdp-wine:#78143a;--pdp-edge:rgba(169,132,64,.32);display:flex;flex-direction:column;gap:20px}
+.hero-panel>*{margin:0}
+.hero-panel ::selection{background:#efc38366;color:var(--pdp-ink)}
+@media(max-width:767px){
+  .hero-panel{display:flex}
+  .hero-panel>*,.hero-panel>.swatches,.hero-panel>#duo-copy,.hero-panel>.rating-link,.hero-panel>.rating-fallback{order:0}
+}
+
+/* En-tête : pastille collection, titre, avis */
+.pdp-head{display:grid;justify-items:start;gap:10px}
+.pdp-chip{display:inline-flex;align-items:center;min-height:30px;padding:0 14px;border:1px solid var(--pdp-edge);border-radius:99px;background:#fff;font:500 12px/1 var(--label);letter-spacing:.06em;color:var(--pdp-wine);text-decoration:none;transition:background-color .2s,border-color .2s}
+.pdp-chip:hover{border-color:var(--pdp-wine);background:#fbf5ec}
+.hero-panel h1{margin:2px 0 0;color:var(--pdp-wine);text-wrap:balance}
+.hero-panel .pdp-head .rating-link,.hero-panel .pdp-head .rating-fallback{margin:0;font-size:13px;color:var(--pdp-soft)}
+
+/* Prix : une ligne nette, sans encadré */
+.price-box{margin:0;padding:0 0 20px;border:0;border-bottom:1px solid var(--pdp-edge);border-radius:0;background:none}
+.hero-panel .price-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0}
+.hero-panel .price{font:600 26px/1.1 var(--label);color:var(--pdp-ink)}
+.hero-panel #p-ref{font:400 17px/1 var(--label);color:var(--pdp-soft)}
+#discount{padding:5px 11px;border-radius:99px;background:#f4e3d9;color:var(--pdp-wine);font:600 13px/1 var(--label)}
+.hero-panel .saving{margin:8px 0 0;padding:0;border:0;font:500 14px/1.4 var(--label);color:var(--pdp-soft)}
+.hero-panel .saving strong{color:var(--pdp-wine)}
+.hero-panel .lede{margin:0;font-size:14px;line-height:1.6;color:#3a3a3a;max-width:60ch}
+
+/* Coloris */
+.hero-panel .swatches{margin:0}
+.hero-panel .swatches legend{margin-bottom:10px;font:500 13px/1.3 var(--label);color:var(--pdp-soft)}
+.hero-panel .swatches legend strong{color:var(--pdp-ink);font-weight:600}
+.hero-panel .sw label{border:1.5px solid var(--pdp-edge);border-radius:14px;padding:6px 4px 8px;gap:6px;transition:border-color .2s,box-shadow .2s}
+.hero-panel .sw img{border-radius:10px;background:#f4f2ef}
+.hero-panel .sw input:hover+label{border-color:var(--pdp-wine)}
+.hero-panel .sw input:checked+label{border-color:var(--pdp-wine);box-shadow:0 0 0 1px var(--pdp-wine)}
+#stock-note:empty{display:none}
+#stock-note{font:600 13px var(--label);color:var(--pdp-wine)}
+
+/* Actions : boutons pleine largeur, arrondis */
+.purchase-actions{display:grid;gap:10px}
+.purchase-actions .btn{min-height:56px;border-radius:0;font:600 15px/1.2 var(--label);letter-spacing:.02em;transition:background-color .2s,color .2s,transform .2s cubic-bezier(.16,1,.3,1)}
+.purchase-actions .btn:active{transform:scale(.985)}
+.purchase-actions .btn-primary{box-shadow:0 10px 24px -14px rgba(120,20,58,.7)}
+.purchase-actions .btn-ghost{border-width:1.5px;background:#fff}
+.hero-panel .assurance{display:flex;align-items:center;gap:8px;margin:-6px 0 0;font:500 13px/1.4 var(--label);color:var(--pdp-wine)}
+.hero-panel .assurance svg{width:17px;height:17px;flex:none}
+
+/* Cartes accordéon : Description · Dimensions et détails · Livraison et retours */
+.pdp-accs{display:grid;gap:12px}
+.pdp-acc{background:#fff;border:1px solid var(--pdp-edge);border-radius:16px;padding:0 18px;transition:border-color .2s}
+.pdp-acc[open]{border-color:rgba(120,20,58,.28)}
+.pdp-acc summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;list-style:none;cursor:pointer;font:600 15px/1.3 var(--label);color:var(--pdp-ink)}
+.pdp-acc summary::-webkit-details-marker{display:none}
+.pdp-acc summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:8px}
+.pdp-acc-chev{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f7f0e6;color:var(--pdp-wine);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.pdp-acc-chev svg{width:16px;height:16px}
+.pdp-acc[open] .pdp-acc-chev{transform:rotate(180deg)}
+.pdp-acc>:not(summary){margin:0 0 18px}
+.pdp-desc{display:grid;gap:10px;font-size:14px;line-height:1.65;color:#3a3a3a;max-width:65ch}
+.pdp-desc p{margin:0}
+.pdp-acc .benefits{margin:0 0 14px;border-top:1px solid var(--pdp-edge)}
+.pdp-acc .pdp-desc+.benefits{margin-top:-4px}
+.pdp-acc .benefits li:last-child{border-bottom:0;padding-bottom:0}
+.pdp-acc .specs{margin:0 0 16px;border-top:1px solid var(--pdp-edge)}
+.pdp-acc .specs div{grid-template-columns:40% 1fr;padding:11px 0;border-bottom-color:var(--pdp-edge)}
+.pdp-acc .specs div:last-child{border-bottom:0;padding-bottom:0}
+.pdp-acc .specs dt{font:500 12px/1.4 var(--label);letter-spacing:.04em;text-transform:none;color:var(--pdp-soft)}
+.pdp-acc .specs dd{font-size:14px;color:var(--pdp-ink)}
+.pdp-ship{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+.pdp-ship li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.pdp-ship-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f7f0e6;color:var(--pdp-wine)}
+.pdp-ship-icon svg{width:17px;height:17px}
+.pdp-ship strong{display:block;font:600 13px/1.35 var(--label);color:var(--pdp-ink)}
+.pdp-ship li span>span{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--pdp-soft)}
+@media(max-width:420px){.pdp-ship{grid-template-columns:minmax(0,1fr)}}
+
+/* Galerie : coins adoucis, vignettes encadrées */
+.g-main{border-radius:20px;background:#f4f2ef}
+@media(min-width:768px){
+  .hero-gallery .g-thumb{border-radius:14px;border:1.5px solid transparent;background:#f4f2ef;transition:border-color .2s}
+  .hero-gallery .g-thumb:hover{border-color:var(--gold-l)}
+  .hero-gallery .g-thumb[aria-current="true"]{border-color:#78143a}
+}
+.best-badge{border-radius:99px;padding:8px 14px;box-shadow:0 6px 16px -10px rgba(42,29,24,.35)}
+@media(prefers-reduced-motion:reduce){.pdp-acc-chev,.purchase-actions .btn,.pdp-chip{transition:none}}
+.hero-panel #duo-copy .hero-offers{margin:0}
+.hero-panel #duo-copy .offer-list{margin-bottom:0}
+.purchase-actions .btn{text-transform:none}
+@media(max-width:767px){
+  .hero-gallery{order:0}
+  .hero-panel>.price-box,.hero-panel>h1,.hero-panel>.assurance,.hero-panel>.benefits,.hero-panel>.eyebrow{order:0}
+  .hero-panel{gap:18px}
+}
+/* Pourcentage de l'offre mis en avant dans la carte (« −20 % »). */
+.offer-pct{display:inline-block;padding:1px 9px;border-radius:99px;background:#78143a;color:#fff7ee;font:700 .92em/1.45 var(--label);white-space:nowrap}
+
+/* Formulaire « Donnez votre avis » */
+.review-form-wrap{max-width:640px;margin:0 auto;border-top:1px solid var(--line)}
+.review-form-wrap h2{color:#78143a;margin-bottom:.35em}
+.review-form-wrap .muted strong{color:var(--espresso);font-weight:600}
+.review-form-wrap form{margin-top:24px}
+.rv-stars{border:0;margin:0 0 18px;padding:0;min-width:0}
+.rv-stars legend{font-size:.85rem;font-weight:600;margin-bottom:6px;padding:0}
+.rv-stars-row{display:inline-flex;flex-direction:row-reverse;gap:2px}
+.rv-stars-row input{position:absolute;opacity:0;width:1px;height:1px}
+.rv-stars-row label{display:grid;place-items:center;width:44px;height:44px;margin:0;font-size:30px;line-height:1;color:#d8ccb6;cursor:pointer;transition:color .15s,transform .2s cubic-bezier(.16,1,.3,1)}
+.rv-stars-row label:hover,.rv-stars-row label:hover~label,.rv-stars-row input:checked~label{color:var(--gold)}
+.rv-stars-row label:active{transform:scale(.9)}
+.rv-stars-row input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.rv-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#rv-submit{width:100%;border-radius:0;font:600 15px/1.2 var(--label);text-transform:none;letter-spacing:.02em;background:#78143a}
+#rv-submit:hover{background:#4d0206}
+#rv-submit[disabled]{opacity:.6;cursor:progress}
+.rv-done{margin:24px 0 0;padding:16px 18px;border:1px solid rgba(169,132,64,.4);background:#fff;font-weight:500;color:var(--espresso)}
+.rv-done:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.rv-stars-row label{transition:none}}
+/* « Donner mon avis » à gauche des flèches du carrousel d'avis. */
+.tcar-nav{align-items:center}
+.tcar-write{margin-right:auto;display:inline-flex;align-items:center;min-height:44px;font:600 13px/1.2 var(--label);color:#78143a;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.35em;text-decoration-thickness:1px}
+.tcar-write:hover{color:#4d0206;text-decoration-color:#78143a}
+#avis{scroll-margin-top:16px}
+
+@media (max-width:767px) {
+  .hero-gallery .g-main { margin-inline:calc(-1 * var(--gut)); border-radius:0 }
+  .g-slide { display:grid; align-items:center; aspect-ratio:auto }
+  .g-slide :is(img,video) { display:block; width:100%; height:auto; max-height:82svh; object-fit:contain }
+  .hero-panel > .swatches { order:-1 }
+  .hero-panel > .pdp-accs { order:1 }
+  .hero-panel > .assurance { margin:0 }
+  .vcards h3 { margin-bottom:12px; color:var(--pdp-ink); font:500 22px/1.2 var(--serif) }
+  .vcards-list {
+    grid-auto-flow:column;
+    grid-template-columns:none;
+    grid-auto-columns:72%;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    gap:12px;
+  }
+  .vcard { scroll-snap-align:start; text-align:start }
+  .vcard-frame { aspect-ratio:9/14 }
+}

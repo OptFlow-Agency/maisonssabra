@@ -4,14 +4,13 @@ import OrderForm from "./OrderForm.astro";
 import Hero from "./Hero.astro";
 import Story from "./Story.astro";
 import Faq from "./Faq.astro";
-import Details from "./Details.astro";
 import SiteFooter from "./SiteFooter.astro";
 import StickyCta from "./StickyCta.astro";
 import UpsellView from "./UpsellView.astro";
 import ThanksView from "./ThanksView.astro";
 import { shipLong } from "../lib/copy.js";
 import { loadCollection } from "../data/products.js";
-import { loadOffer, minUnits } from "../../lib/offer";
+import { loadBundles } from "../../lib/offer";
 import { variant } from "../../data/products";
 import type { Product } from "../../data/products";
 interface Props { modelId?: string; catalog?: Product[]; collection?: string }
@@ -33,9 +32,8 @@ const models = catalog ? products.flatMap(model => {
   }];
 }) : products;
 const initial = models.find(p => p.id === (modelId ?? "rouge")) ?? models[0];
-// "Offrez-en un, gardez-en un" is driven by the CRM (Sales → Offers): an active 2-bag bundle or "2nd item −X %" code shows it, none hides it.
-const crmOffer = await loadOffer();
-const duoOffer = crmOffer && minUnits(crmOffer) === 2 ? crmOffer : null;
+// Cartes d’offre pilotées par le CRM (Ventes → Offres, type « Bundle ») : titre, textes, badge, pourcentage, ordre.
+const crmOffers = await loadBundles();
 ---
 <Layout initial={initial} models={models} productRoute={!!modelId}>
   <a class="skip" href="#hero">Aller au contenu</a>
@@ -55,16 +53,42 @@ const duoOffer = crmOffer && minUnits(crmOffer) === 2 ? crmOffer : null;
     <a class="support-link" id="support-link" href="#faq">Aide</a>
   </header>
 
-  <script type="application/json" id="crm-offer" set:html={JSON.stringify(duoOffer).replace(/</g, "\\u003c")} />
+  <script type="application/json" id="crm-offers" set:html={JSON.stringify(crmOffers).replace(/</g, "\\u003c")} />
   <script type="application/json" id="zman-models"set:html={JSON.stringify(models).replace(/</g, "\\u003c")} />
   {catalog && <script type="application/json" id="catalog-models" set:html={JSON.stringify(models).replace(/</g, "\\u003c")} />}
   <main id="main">
     <Hero models={models} initial={initial} />
-    <Details initial={initial} />
     <Story initial={initial} bladi={bladi} />
     <section class="parcel editorial">{!bladi && <img src="/zmancollection/lp/assets/videos/zman-deballage-rouge.jpg" loading="lazy" width="540" height="960" alt="Déballage du sac Z’man rouge"/>}<div><h2>Dans votre colis</h2>{bladi ? <p>Votre sac Maison Sabra, dans son emballage, prêt à offrir.</p> : <p>Votre sac Z’man, sa chaîne détachable et son écrin satin, prêt à offrir.</p>}</div></section>
-    <section class="editorial" id="avis" hidden><h2>Avis de nos clientes</h2><p id="review-summary"></p><div id="review-list"></div></section>
-    <Faq />
+    <!-- Avis : la cliente écrit le sien. Enregistré dans le CMS (Ventes → Avis) en attente de validation, lié au modèle affiché. -->
+    <section class="review-form-wrap" id="avis" aria-labelledby="h-review">
+      <h2 id="h-review">Donnez votre avis</h2>
+      <p class="muted">Votre avis sur le <strong id="rv-product">{initial.name}</strong>. Il sera publié après vérification par notre équipe.</p>
+      <form id="review-form" novalidate>
+        <fieldset class="rv-stars">
+          <legend>Votre note</legend>
+          <div class="rv-stars-row">
+            {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" id={`rv-${n}`} value={n} aria-describedby="e-rv-rating" /><label for={`rv-${n}`} title={`${n} sur 5`}><span class="visually-hidden">{n} sur 5</span><span aria-hidden="true">★</span></label></>)}
+          </div>
+          <p class="err" id="e-rv-rating" hidden></p>
+        </fieldset>
+        <div class="field">
+          <label for="rv-author">Votre prénom</label>
+          <input id="rv-author" name="author" type="text" autocomplete="given-name" maxlength="60" required aria-describedby="e-rv-author" placeholder="Ex. Salma R." />
+          <p class="err" id="e-rv-author" hidden></p>
+        </div>
+        <div class="field">
+          <label for="rv-text">Votre avis</label>
+          <textarea id="rv-text" name="text" maxlength="1500" required aria-describedby="e-rv-text" placeholder="Qualité, finitions, livraison… qu’avez-vous pensé du sac ?"></textarea>
+          <p class="err" id="e-rv-text" hidden></p>
+        </div>
+        <div class="rv-hp" aria-hidden="true"><label for="rv-website">Site web</label><input id="rv-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <p class="form-alert" id="rv-alert" role="alert" hidden></p>
+        <button class="btn btn-primary" id="rv-submit" type="submit">Envoyer mon avis</button>
+      </form>
+      <p class="rv-done" id="rv-done" role="status" tabindex="-1" hidden>Merci ! Votre avis a bien été envoyé. Il apparaîtra sur la page dès qu’il aura été vérifié.</p>
+    </section>
+    <Faq collection={collection} />
 
   </main>
 
