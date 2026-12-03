@@ -4,7 +4,7 @@
 import starIcon from "../assets/icons/star.svg?raw";
 import verified from "../assets/icons/verified-check.svg?raw";
 import { cmsEnabled, fetchReviews, fetchTestimonials, testimonialsEnabled } from "../lib/cms";
-type Quote = { name: string; quote: string; arabic?: boolean; verified?: boolean; rating?: number; when?: string; city?: string };
+type Quote = { name: string; quote: string; audio?: string | null; arabic?: boolean; verified?: boolean; rating?: number; when?: string; city?: string };
 // `when` ("Il y a 2 semaines") and `city` ("Casablanca") are optional: shown only when known. CMS reviews get `when` from their date.
 const published: Quote[] = [
   { name: "Salma R.", quote: "Maison Sabra, c’est bien plus qu’un sac… c’est une œuvre d’art. Dès que je le porte, on me demande d’où il vient. La finition est impeccable, et on sent le travail fait main derrière chaque détail." },
@@ -26,7 +26,7 @@ const star = starIcon.trim().replace("<svg", '<svg class="size-4 shrink-0"');
 const crm = testimonialsEnabled ? await fetchTestimonials().catch(() => null) : null;
 const fromCrm: Quote[] = (crm ?? []).slice(0, 12).map((t) => ({ name: t.author, quote: t.quote, arabic: /[؀-ۿ]/.test(t.quote), rating: t.rating ?? 5, city: t.address || t.role || undefined, when: ago(t.date ?? undefined) }));
 const cms = !fromCrm.length && cmsEnabled ? await fetchReviews().catch(() => null) : null;
-const fromCms: Quote[] = (cms?.reviews ?? []).slice(0, 12).map((r) => ({ name: r.author, quote: r.text, arabic: /[؀-ۿ]/.test(r.text), verified: r.verified, rating: r.rating ?? 5, when: ago(r.date) }));
+const fromCms: Quote[] = (cms?.reviews ?? []).slice(0, 12).map((r) => ({ name: r.author, quote: r.text, audio: r.audio, arabic: /[؀-ۿ]/.test(r.text), verified: r.verified, rating: r.rating ?? 5, when: ago(r.date) }));
 const quotes = fromCrm.length ? fromCrm : fromCms.length ? fromCms : published;
 // Total: the CMS's own average and count when it has reviews; otherwise only the count (the published quotes carry no ratings, so no score is made up).
 const rated = (crm ?? []).map((t) => t.rating).filter((r): r is number => !!r);
@@ -66,7 +66,8 @@ const nav = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-ful
               <span class="flex gap-0.5 text-gold" role="img" aria-label={`${q.rating ?? 5} étoiles sur 5`} set:html={star.repeat(q.rating ?? 5)}></span>
               {q.when && <span class="text-xs text-ink-soft">{q.when}</span>}
             </div>
-            <blockquote class:list={["m-0 text-[0.9375rem] leading-[1.6] text-ink", q.arabic ? "not-italic" : "italic"]} lang={q.arabic ? "ar" : "fr"} dir={q.arabic ? "rtl" : undefined}>«&nbsp;{q.quote}&nbsp;»</blockquote>
+            {q.quote && <blockquote class:list={["m-0 text-[0.9375rem] leading-[1.6] text-ink", q.arabic ? "not-italic" : "italic"]} lang={q.arabic ? "ar" : "fr"} dir={q.arabic ? "rtl" : undefined}>«&nbsp;{q.quote}&nbsp;»</blockquote>}
+            {q.audio && <audio class="w-full min-w-0" controls preload="none" src={q.audio} aria-label={`Avis audio de ${q.name}`}></audio>}
             <figcaption class="mt-auto flex items-center justify-start gap-3 border-t border-gold/20 pt-3.5" dir="ltr">
               <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-burgundy text-xs leading-none font-semibold tracking-wide text-cream-soft" aria-hidden="true">{initials(q.name)}</span>
               <span class="grid min-w-0 gap-0.5 text-sm leading-tight">
@@ -101,14 +102,15 @@ const nav = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-ful
     const recentre = () => {
       if (!looped) return;
       const w = setW();
-      if (track.scrollLeft < w * 0.5) track.scrollLeft += w;
-      else if (track.scrollLeft > w * 1.5) track.scrollLeft -= w;
+      if (track.scrollLeft < w - 1) track.scrollLeft += w;
+      else if (track.scrollLeft >= w * 2 - 1) track.scrollLeft -= w;
     };
     let t = 0;
     track.addEventListener("scroll", () => { clearTimeout(t); t = window.setTimeout(recentre, 140); }, { passive: true });
     prev.addEventListener("click", () => move(-1));
     next.addEventListener("click", () => move(1));
     track.addEventListener("keydown", (e) => {
+      if (e.target !== track) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
       if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
     });

@@ -1,0 +1,18 @@
+.review-audio { display:flex; align-items:center; gap:14px; width:100%; min-width:0; padding:16px; box-sizing:border-box; background:var(--color-ivory, #fff9f2); color:var(--color-burgundy, #78143a); border-radius:4px; font-family:var(--font-body, Montserrat, sans-serif); }
+.review-audio__play { display:grid; place-items:center; flex:0 0 46px; width:46px; height:46px; padding:0; border:0; border-radius:50%; background:var(--color-burgundy, #78143a); color:#fff9f2; cursor:pointer; }
+.review-audio__play:hover { background:var(--color-burgundy-deep, #4d0206); }
+.review-audio__play:focus-visible, .review-audio input:focus-visible { outline:2px solid var(--color-burgundy, #78143a); outline-offset:4px; }
+.review-audio__body { flex:1; min-width:0; }
+.review-audio__caption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; font-size:12px; line-height:1.5; font-weight:500; }
+.review-audio__time { font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.review-audio input[type=range] { display:block; appearance:none; width:100%; height:24px; margin:4px 0 0; background:transparent; cursor:pointer; accent-color:var(--color-burgundy, #78143a); }
+.review-audio input::-webkit-slider-runnable-track { height:3px; background:linear-gradient(to right, #78143a var(--progress, 0%), #c7a389 var(--progress, 0%)); border-radius:2px; }
+.review-audio input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-4.5px; border-radius:50%; background:#78143a; }
+.review-audio input::-moz-range-track { height:3px; background:#c7a389; }
+.review-audio input::-moz-range-progress { height:3px; background:#78143a; }
+.review-audio input::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:#78143a; }
+.review-audio input:disabled { opacity:.55; cursor:default; }
+.review-audio__status { display:block; font-size:11px; }
+.review-audio__status:empty { display:none; }
+.review-audio audio[hidden] { display:none; }
+@media(max-width:380px) { .review-audio { padding:12px; gap:10px; } }

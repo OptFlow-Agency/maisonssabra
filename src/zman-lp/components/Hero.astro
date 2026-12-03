@@ -3,8 +3,10 @@
 import { money } from "../lib/copy.js";
 import { ShieldCheck, Truck, RefreshCcw, MessageCircle, ChevronDown } from "lucide-static";
 import Details from "./Details.astro";
+import ReviewTabs from "../../components/ReviewTabs.astro";
 import { descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
+import { groupReviews } from "../../lib/review-tabs.js";
 import { showcaseVideos, videosHtml } from "../lib/videos.js";
 import { cmsEnabled, fetchReviews } from "../../lib/cms";
 const { initial, models: P } = Astro.props;
@@ -12,6 +14,8 @@ const first = initial.images[0];
 // Avis du CMS pour ce modèle (approuvés). Aucun : pas de ligne de note ni de carrousel.
 const reviewData = cmsEnabled ? await fetchReviews(initial.slug).catch(() => null) : null;
 const rs = reviewStats(reviewData);
+const reviewGroups = groupReviews(rs.reviews);
+const reviewFormat = !reviewGroups.text.length && reviewGroups.audio.length ? "audio" : "text";
 const [h1a, ...h1rest] = initial.name.split(/\s+[–-]\s+/);
 const h1b = h1rest.join(" – ");
 const desc = descHtml(initial);
@@ -84,9 +88,22 @@ const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span
         </div>
         <p class="assurance"><span aria-hidden="true" set:html={Truck} />Livraison gratuite · Payez à la réception, après inspection</p>
 
-        <div class="tcar" id="tcar" aria-roledescription="carrousel" aria-label="Avis clientes" hidden={!rs.count}>
-          <ul class="tcar-track" id="tcar-track" tabindex="0" set:html={slidesHtml(rs)} />
-          <div class="tcar-nav"><a class="tcar-write" href="#avis" data-write-review>Donner mon avis</a><button type="button" id="tcar-prev" aria-label="Témoignage précédent">‹</button><button type="button" id="tcar-next" aria-label="Témoignage suivant">›</button></div>
+        <div class="tcar" id="tcar" role="group" aria-label="Avis clientes" hidden={!rs.count}>
+          <ReviewTabs id="tcar" selected={reviewFormat}>
+            <div slot="actions" class="tcar-nav">
+              <a class="tcar-write" href="#avis" data-write-review>Donner mon avis</a>
+              <button type="button" id="tcar-prev" aria-label="Avis précédent" aria-controls={`tcar-track-${reviewFormat}`} hidden={reviewGroups[reviewFormat].length < 2}>‹</button>
+              <button type="button" id="tcar-next" aria-label="Avis suivant" aria-controls={`tcar-track-${reviewFormat}`} hidden={reviewGroups[reviewFormat].length < 2}>›</button>
+            </div>
+            <Fragment slot="text">
+              <ul class="tcar-track" id="tcar-track-text" set:html={slidesHtml(reviewGroups.text, "text")} />
+              <p class="tcar-empty" hidden={!!reviewGroups.text.length}>Aucun avis écrit pour ce modèle.</p>
+            </Fragment>
+            <Fragment slot="audio">
+              <ul class="tcar-track" id="tcar-track-audio" set:html={slidesHtml(reviewGroups.audio, "audio")} />
+              <p class="tcar-empty" hidden={!!reviewGroups.audio.length}>Aucun avis audio pour ce modèle.</p>
+            </Fragment>
+          </ReviewTabs>
         </div>
         <section class="vcards" id="vcards" aria-labelledby="vcards-h">
           <h3 id="vcards-h">Le sac en mouvement</h3>

@@ -568,8 +568,10 @@ body:has(.checkout-step[open]){overflow:hidden}
 .tcar figure{margin:0;height:100%;box-sizing:border-box;background:#fff;border:1px solid rgba(176,130,49,.3);border-radius:4px;padding:16px;display:grid;gap:8px;align-content:start}
 .tcar blockquote{margin:0;font-size:14px;line-height:1.55;color:var(--espresso);font-style:italic}
 .tcar blockquote[lang=ar]{font-style:normal}
+.tcar audio{width:100%;min-width:0}
+.tcar-empty{margin:0;font-size:14px;color:var(--espresso)}
 .tcar figcaption{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--burgundy)}
-.tcar-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.tcar-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px}
 .tcar-nav button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(176,130,49,.5);background:transparent;color:var(--burgundy);font-size:20px;line-height:1;cursor:pointer}
 .tcar-nav button:hover{background:var(--burgundy);color:#fff}
 
@@ -624,7 +626,6 @@ em,blockquote{font-synthesis:none}
 .tcar .rl-stars{font-size:13px;line-height:1}
 .tcar blockquote{font-size:13px;line-height:1.45}
 .tcar figcaption{font-size:10px}
-.tcar-nav{margin-top:6px}
 .tcar-nav button{width:30px;height:30px;font-size:17px}
 
 /* Benefits: clean list — check badge, title over description, hairline separators */
@@ -795,7 +796,6 @@ em,blockquote{font-synthesis:none}
 .rv-done:focus{outline:none}
 @media(prefers-reduced-motion:reduce){.rv-stars-row label{transition:none}}
 /* « Donner mon avis » à gauche des flèches du carrousel d'avis. */
-.tcar-nav{align-items:center}
 .tcar-write{margin-right:auto;display:inline-flex;align-items:center;min-height:44px;font:600 13px/1.2 var(--label);color:#78143a;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.35em;text-decoration-thickness:1px}
 .tcar-write:hover{color:#4d0206;text-decoration-color:#78143a}
 #avis{scroll-margin-top:16px}

@@ -2,7 +2,8 @@
 // Everything shown comes from the CMS (via the page data or the store API); nothing commercial is hardcoded here.
 import { addToCart } from "./cart";
 import { fmtMad, loadBags, loadOffer, loadPromos, minUnits, qualifies, verify, type Offer, type Promo, type Verdict } from "../lib/offer";
-import { fetchReviews, type CmsReviews } from "../lib/cms";
+import { fetchReviews, type CmsReview, type CmsReviews } from "../lib/cms";
+import { groupReviews, showAvailableReviewTab } from "../lib/review-tabs.js";
 import { tone } from "../data/products";
 import type { Product } from "../data/products";
 import { whatsappLink } from "../data/site";
@@ -290,28 +291,42 @@ function init(root: HTMLElement) {
   const stars = (n: number) => { const s = mk("span", "tracking-[0.15em] text-gold", "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n))); s.setAttribute("aria-hidden", "true"); return s; };
   function paintReviews(r: CmsReviews | null) {
     const box = $("[data-reviews]"), rating = $("[data-rating]");
-    const list = r?.reviews ?? [];
+    const groups = groupReviews(r?.reviews ?? []);
     const hasAvg = !!r && r.average != null && r.count > 0;
-    show(box, list.length > 0);
+    show(box, groups.text.length + groups.audio.length > 0);
     show(rating, hasAvg); rating.classList.toggle("flex", hasAvg);
     if (hasAvg) {
       const label = `${r!.average!.toLocaleString("fr-FR")} sur 5, ${r!.count} avis`;
       rating.replaceChildren(stars(r!.average!), mk("span", "sr-only", label), mk("span", "", `${r!.average!.toLocaleString("fr-FR")} / 5 · ${r!.count} avis`));
     }
     set("[data-reviews-summary]", hasAvg ? `${r!.average!.toLocaleString("fr-FR")} / 5 · ${r!.count} avis` : "");
-    $("[data-reviews-list]").replaceChildren(...list.map((rv) => {
-      const li = mk("li", "grid content-start gap-3 border border-gold/40 bg-white/60 p-5");
-      if (rv.rating) li.append(stars(rv.rating));
-      if (rv.title) li.append(mk("p", "m-0 font-display text-lg leading-tight text-burgundy", rv.title));
-      li.append(mk("p", "m-0 whitespace-pre-line text-[0.9375rem] leading-snug text-ink", rv.text));
-      if (rv.photo) { const im = mk("img", "aspect-square w-full object-cover"); im.src = rv.photo.sizes[480] ?? rv.photo.url; im.alt = rv.photo.alt || `Photo de ${rv.author}`; im.loading = "lazy"; li.append(im); }
-      const who = mk("p", "m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft");
-      who.append(mk("span", "font-semibold text-burgundy-deep", rv.author));
-      if (rv.verified) who.append(mk("span", "text-xs font-semibold tracking-[0.08em] text-rose-dusty uppercase", "Achat vérifié"));
-      li.append(who);
-      if (rv.reply) li.append(mk("p", "m-0 border-l-2 border-gold pl-3 text-sm text-ink-soft", `Maison Sabra : ${rv.reply}`));
-      return li;
-    }));
+    for (const audio of $$<HTMLAudioElement>("[data-review-tabs] audio")) if (!audio.paused) audio.pause();
+    for (const [format, reviews] of Object.entries(groups)) {
+      $(`[data-reviews-list="${format}"]`).replaceChildren(...reviews.map((review) => reviewCard(review, format)));
+      $(`[data-reviews-empty="${format}"]`).hidden = reviews.length > 0;
+    }
+    if (groups.text.length || groups.audio.length) showAvailableReviewTab($("[data-review-tabs]"), groups);
+  }
+  function reviewCard(rv: CmsReview, format: string) {
+    const li = mk("li", "grid content-start gap-3 border border-gold/40 bg-white/60 p-5");
+    if (rv.rating) li.append(stars(rv.rating));
+    if (rv.title) li.append(mk("p", "m-0 font-display text-lg leading-tight text-burgundy", rv.title));
+    if (format === "text") li.append(mk("p", "m-0 whitespace-pre-line text-[0.9375rem] leading-snug text-ink", rv.text));
+    if (format === "audio" && rv.audio) {
+      const audio = mk("audio", "w-full min-w-0");
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = rv.audio;
+      audio.setAttribute("aria-label", `Avis audio de ${rv.author}`);
+      li.append(audio);
+    }
+    if (rv.photo) { const im = mk("img", "aspect-square w-full object-cover"); im.src = rv.photo.sizes[480] ?? rv.photo.url; im.alt = rv.photo.alt || `Photo de ${rv.author}`; im.loading = "lazy"; li.append(im); }
+    const who = mk("p", "m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft");
+    who.append(mk("span", "font-semibold text-burgundy-deep", rv.author));
+    if (rv.verified) who.append(mk("span", "text-xs font-semibold tracking-[0.08em] text-rose-dusty uppercase", "Achat vérifié"));
+    li.append(who);
+    if (rv.reply) li.append(mk("p", "m-0 border-l-2 border-gold pl-3 text-sm text-ink-soft", `Maison Sabra : ${rv.reply}`));
+    return li;
   }
   async function refreshReviews() {
     const slug = cur.slug;

@@ -7,7 +7,7 @@ import { esc } from "./copy.js";
 
 /** Avis affichables, nombre, moyenne (sur les avis notés) et libellé « 5 · 3 avis ». */
 export function reviewStats(data) {
-  const reviews = (data?.reviews || []).filter((r) => r.author && r.text);
+  const reviews = (data?.reviews || []).filter((r) => r.author && (r.text || r.audio));
   const rated = reviews.filter((r) => r.rating >= 1 && r.rating <= 5);
   const average = rated.length ? rated.reduce((s, r) => s + r.rating, 0) / rated.length : null;
   const count = reviews.length;
@@ -25,11 +25,12 @@ export function ratingHtml(s) {
 }
 
 /** Diapositives du carrousel d'avis. */
-export function slidesHtml(s) {
-  return s.reviews.map((r) => {
+export function slidesHtml(reviews, format) {
+  return reviews.map((r) => {
     const ar = isArabic(r.text);
     return `<li><figure>${r.rating ? `<span class="rl-stars" aria-label="${r.rating} sur 5">${stars(r.rating)}</span>` : ""}` +
-      `<blockquote lang="${ar ? "ar" : "fr"}"${ar ? ' dir="rtl"' : ""}>«&nbsp;${esc(r.text)}&nbsp;»</blockquote>` +
+      (format === "text" ? `<blockquote lang="${ar ? "ar" : "fr"}"${ar ? ' dir="rtl"' : ""}>«&nbsp;${esc(r.text)}&nbsp;»</blockquote>` :
+        `<audio controls preload="none" src="${esc(r.audio)}" aria-label="Avis audio de ${esc(r.author)}"></audio>`) +
       `<figcaption>${esc(r.author)}${r.verified ? " · Achat vérifié" : ""}</figcaption></figure></li>`;
   }).join("");
 }

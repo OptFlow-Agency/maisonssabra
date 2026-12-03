@@ -2,6 +2,7 @@
 import Page from "../layouts/Page.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import ProductCard from "./ProductCard.astro";
+import ReviewTabs from "./ReviewTabs.astro";
 import { discount, srcset, variant, tone } from "../data/products";
 import type { Product } from "../data/products";
 import { benefitIcon } from "../data/icons";
@@ -293,7 +294,16 @@ const hasDetails = data.some((d) => d.long.length > 0 || d.specs.length > 0 || !
       <section class="mt-20 hidden min-[48rem]:mt-28" aria-labelledby="reviews-title" data-reviews>
         <h2 id="reviews-title" class="mb-3 text-step-2">Avis de nos clientes</h2>
         <p class="mb-8 text-ink-soft" data-reviews-summary></p>
-        <ul class="m-0 grid list-none gap-6 p-0 min-[48rem]:grid-cols-2 min-[60rem]:grid-cols-3" data-reviews-list></ul>
+        <ReviewTabs id="product-reviews">
+          <Fragment slot="text">
+            <ul class="m-0 grid list-none gap-6 p-0 min-[48rem]:grid-cols-2 min-[60rem]:grid-cols-3" data-reviews-list="text"></ul>
+            <p class="m-0 text-sm text-ink-soft" data-reviews-empty="text" hidden>Aucun avis écrit pour ce modèle.</p>
+          </Fragment>
+          <Fragment slot="audio">
+            <ul class="m-0 grid list-none gap-6 p-0 min-[48rem]:grid-cols-2 min-[60rem]:grid-cols-3" data-reviews-list="audio"></ul>
+            <p class="m-0 text-sm text-ink-soft" data-reviews-empty="audio" hidden>Aucun avis audio pour ce modèle.</p>
+          </Fragment>
+        </ReviewTabs>
       </section>
 
       {related.length > 0 && (

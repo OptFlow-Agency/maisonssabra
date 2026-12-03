@@ -1,3 +1,4 @@
+import "../../scripts/review-audio";
 import { crmUrl } from "../../lib/crm";
 import { config as C } from "../data/config.js";
 import * as L from "../lib/logic.js";
@@ -6,6 +7,7 @@ import { crmReady, placeOrder, checkPromo } from "../lib/crm.js";
 import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
 import { specsHtml, descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
+import { groupReviews, showAvailableReviewTab } from "../../lib/review-tabs.js";
 import { showcaseVideos, videosHtml } from "../lib/videos.js";
 
 (function () {
@@ -152,20 +154,102 @@ import { showcaseVideos, videosHtml } from "../lib/videos.js";
       : dispatchText();
   }
   if (Number.isInteger(C.shipping.sameDayCutoffHour)) setInterval(updateDispatch, 1000);
+  const reviewCarousel = $("#tcar");
+  const reviewTabs = $("[data-review-tabs]", reviewCarousel);
+  const reviewPrev = $("#tcar-prev");
+  const reviewNext = $("#tcar-next");
+  let reviewTrack;
+  let reviewCount = 0;
+  let reviewScrollTimer;
+  let reviewRequest = 0;
+
+  // La distance entre deux cartes comprend l'espace entre elles.
+  const reviewStep = () => reviewTrack.children[1].offsetLeft - reviewTrack.children[0].offsetLeft;
+  function resetReviewCarousel() {
+    clearTimeout(reviewScrollTimer);
+    reviewTrack = $("[data-review-panel]:not([hidden]) .tcar-track", reviewTabs);
+    for (const copy of $$("[data-review-copy]", reviewTrack)) copy.remove();
+    reviewCount = reviewTrack.children.length;
+    for (const arrow of [reviewPrev, reviewNext]) {
+      arrow.hidden = reviewCount < 2;
+      arrow.setAttribute("aria-controls", reviewTrack.id);
+    }
+    if (reviewCount < 2) return;
+
+    // Les copies permettent de franchir chaque extrémité en un seul glissement.
+    const first = reviewTrack.firstElementChild.cloneNode(true);
+    const last = reviewTrack.lastElementChild.cloneNode(true);
+    for (const copy of [first, last]) {
+      copy.setAttribute("aria-hidden", "true");
+      copy.setAttribute("data-review-copy", "");
+      copy.inert = true;
+    }
+    reviewTrack.prepend(last);
+    reviewTrack.append(first);
+    reviewTrack.scrollTo({ left: reviewStep(), behavior: "instant" });
+  }
+
+  function recenterReviews() {
+    if (reviewCount < 2 || !reviewTrack.clientWidth) return;
+    const step = reviewStep();
+    const index = Math.round(reviewTrack.scrollLeft / step);
+    if (index === 0) reviewTrack.scrollTo({ left: reviewCount * step, behavior: "instant" });
+    if (index === reviewCount + 1) reviewTrack.scrollTo({ left: step, behavior: "instant" });
+  }
+
+  function moveReview(direction) {
+    if (reviewCount < 2) return;
+    recenterReviews();
+    const step = reviewStep();
+    const index = Math.round(reviewTrack.scrollLeft / step);
+    reviewTrack.scrollTo({ left: (index + direction) * step, behavior: reduceMotion ? "instant" : "smooth" });
+  }
+
+  reviewPrev.addEventListener("click", () => moveReview(-1));
+  reviewNext.addEventListener("click", () => moveReview(1));
+  reviewTabs.addEventListener("review-tab-change", resetReviewCarousel);
+  reviewTabs.addEventListener("keydown", (event) => {
+    if (event.target !== reviewTrack.parentElement || reviewCount < 2 || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    moveReview(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  for (const track of $$(".tcar-track", reviewTabs)) {
+    if ("onscrollend" in track) {
+      track.addEventListener("scrollend", () => {
+        if (track === reviewTrack) recenterReviews();
+      });
+    } else {
+      track.addEventListener("scroll", () => {
+        if (track !== reviewTrack) return;
+        clearTimeout(reviewScrollTimer);
+        reviewScrollTimer = setTimeout(recenterReviews, 140);
+      }, { passive: true });
+    }
+  }
+  resetReviewCarousel();
+
   async function loadReviews(m) {
+    const request = ++reviewRequest;
+    for (const audio of $$("audio", reviewTabs)) if (!audio.paused) audio.pause();
     document.getElementById("review-schema")?.remove();
-    const link = $("#rating-link"), car = $("#tcar");
-    const show = (on) => { link.hidden = car.hidden = !on; };
+    const link = $("#rating-link");
+    const show = (on) => { link.hidden = reviewCarousel.hidden = !on; };
     if (!crmReady) return show(false);
     try {
       const response = await fetch(crmUrl("/reviews?product=" + encodeURIComponent(m.slug)), {signal:AbortSignal.timeout(5000)});
+      if (request !== reviewRequest) return;
       if (!response.ok) return show(false);
       const data = await response.json();
-      if (state.modelId !== m.id) return;
+      if (request !== reviewRequest) return;
       const s = reviewStats(data);
       if (!s.count) return show(false);
       link.innerHTML = ratingHtml(s);
-      $("#tcar-track").innerHTML = slidesHtml(s); $("#tcar-track").scrollLeft = 0;
+      const groups = groupReviews(s.reviews);
+      for (const [format, reviews] of Object.entries(groups)) {
+        const panel = $(`[data-review-panel="${format}"]`, reviewTabs);
+        $(".tcar-track", panel).innerHTML = slidesHtml(reviews, format);
+        $(".tcar-empty", panel).hidden = reviews.length > 0;
+      }
       // Données structurées : seulement les avis liés à une vraie commande (pas de note agrégée sur des témoignages recopiés).
       const verified = s.rated.filter(r => r.verified);
       if (verified.length) {
@@ -179,7 +263,10 @@ import { showcaseVideos, videosHtml } from "../lib/videos.js";
         }
       }
       show(true);
-    } catch { show(false); }
+      showAvailableReviewTab(reviewTabs, groups);
+    } catch {
+      if (request === reviewRequest) show(false);
+    }
   }
   function updateGalleryUI() {
     var m = byId(state.modelId);
@@ -948,11 +1035,4 @@ import { showcaseVideos, videosHtml } from "../lib/videos.js";
   }
   initReviewForm();
   init();
-})();
-
-(() => {
-  const t = document.getElementById("tcar-track"); if (!t) return;
-  const go = d => t.scrollBy({left: d * t.clientWidth, behavior: "smooth"});
-  document.getElementById("tcar-prev")?.addEventListener("click", () => go(-1));
-  document.getElementById("tcar-next")?.addEventListener("click", () => go(1));
 })();

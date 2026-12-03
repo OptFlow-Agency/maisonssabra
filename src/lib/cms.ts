@@ -60,7 +60,7 @@ export type CmsSettings = {
   policies: { delivery: string | null; returns: string | null };
 };
 
-export type CmsReview = { author: string; title: string | null; text: string; rating: number | null; photo: CmsMedia | null; verified: boolean; source: string; reply: string | null; date: string };
+export type CmsReview = { author: string; title: string | null; text: string; rating: number | null; photo: CmsMedia | null; audio?: string | null; verified: boolean; source: string; reply: string | null; date: string };
 export type CmsReviews = { count: number; average: number | null; reviews: CmsReview[] };
 
 export type CmsCollection = { slug: string; name: string; description: string; image: CmsMedia | null; hero_image: CmsMedia | null; featured: boolean; seasonal: boolean; season_label: string | null; featured_products: string[] };
