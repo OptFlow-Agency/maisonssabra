@@ -1,3 +1,4 @@
+import { renderCraftsmanship } from "../../lib/product-craftsmanship";
 import "../../scripts/review-audio";
 import { crmUrl } from "../../lib/crm";
 import { config as C } from "../data/config.js";
@@ -8,7 +9,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
 import { specsHtml, descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
 import { groupReviews, showAvailableReviewTab } from "../../lib/review-tabs.js";
-import { showcaseVideos, videosHtml } from "../lib/videos.js";
+import { renderShowcase } from "../../lib/product-showcase";
 
 (function () {
   if (!document.querySelector("#order-form") || !document.querySelector("#g-track")) return;
@@ -98,8 +99,7 @@ import { showcaseVideos, videosHtml } from "../lib/videos.js";
     $("#promo-end").hidden = ref.hidden || !(end > new Date());
     if (!$("#promo-end").hidden) $("#promo-end").textContent = "Offre −" + pct + " % jusqu’au " + localDate(end);
     $("#swatch-current").textContent = m.colorLabel;
-    var ai = $("#artisan-img"), aim = m.images[1] || m.images[0];
-    if (ai && aim && !ai.dataset.fixed) { ai.src = aim.src; ai.alt = aim.alt; }
+    renderCraftsmanship(document, m.craftsmanship);
     var parts = m.name.split(/\s+[–-]\s+/);
     $("#h1-main").textContent = parts[0]; var sub = $("#h1-sub"); sub.textContent = "";
     // "&" upright: the italic ampersand reads like "Et" to some customers.
@@ -111,11 +111,7 @@ import { showcaseVideos, videosHtml } from "../lib/videos.js";
     bl.innerHTML = (m.benefits || []).map(function (b) { return "<li><span class=\"b-icon\">" + (b.icon || "") + "</span><span><strong>" + esc(b.title) + "</strong>" + (b.description ? '<span class="b-desc">' + esc(b.description) + "</span>" : "") + "</span></li>"; }).join("");
     bl.hidden = !(m.benefits || []).length;
     $("#acc-desc").hidden = dd.hidden && bl.hidden;
-    var vl = $("#vcards-list");
-    if (vl) {
-      vl.querySelectorAll("video").forEach(function (v) { v.pause(); });
-      vl.innerHTML = videosHtml(showcaseVideos(m));
-    }
+    renderShowcase(document, m.showcase);
     var specs = $("#specs");
     if (specs) { specs.innerHTML = specsHtml(m); $("#details").hidden = !specs.innerHTML; }
 

@@ -1,0 +1,270 @@
+- generic [active] [ref=e1]:
+  - link "Aller au contenu" [ref=e2] [cursor=pointer]:
+    - /url: "#hero"
+  - note [ref=e3]: Livraison offerte partout au Maroc · Payez à la réception, après inspection
+  - banner [ref=e4]:
+    - link "Maison Sabra — accueil du site officiel" [ref=e5] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e6]: Maison Sabra
+    - link "Collection Z’man" [ref=e7] [cursor=pointer]:
+      - /url: /collection-zman
+    - link "Aide" [ref=e8] [cursor=pointer]:
+      - /url: "#faq"
+  - main [ref=e9]:
+    - region "Sac Z’man — Velours rouge & tissu doré" [ref=e10]:
+      - generic "Galerie photo du modèle sélectionné" [ref=e11]:
+        - generic [ref=e12]:
+          - generic [ref=e13]: Atelier de Casablanca
+          - group "Photos du sac" [ref=e14]:
+            - group "Photo 1 sur 6" [ref=e15]:
+              - img "Sac Z’man en velours rouge à motifs sur tissu doré, chaîne dorée" [ref=e16]
+            - group "Photo 2 sur 6" [ref=e17]:
+              - 'img "Sac Z’man rouge en velours relief sur tissu doré — gros plans : fermoir doré vintage, velours en relief, chaîne dorée" [ref=e18]'
+            - group "Photo 3 sur 6" [ref=e19]:
+              - img "Sac Z’man rouge en velours relief sur tissu doré — porté avec un caftan en velours rouge" [ref=e20]
+            - group "Photo 4 sur 6" [ref=e21]:
+              - img "Sac Z’man rouge en velours relief sur tissu doré — vue de face, visuel Maison Sabra" [ref=e22]
+            - group "Photo 5 sur 6" [ref=e23]:
+              - img "Sac Z’man rouge en velours relief sur tissu doré — vue de trois quarts, chaîne dorée" [ref=e24]
+            - group "Photo 6 sur 6" [ref=e25]:
+              - img "Sac Z’man rouge en velours relief sur tissu doré — vue du dessus, intérieur doublé rouge" [ref=e26]
+          - button "Photo précédente" [disabled] [ref=e27] [cursor=pointer]: ‹
+          - button "Photo suivante" [ref=e28] [cursor=pointer]: ›
+          - generic [ref=e29]: 1 / 6
+        - group "Photos du modèle sélectionné" [ref=e30]:
+          - button "Voir la photo 1" [ref=e31] [cursor=pointer]
+          - button "Voir la photo 2" [ref=e32] [cursor=pointer]
+          - button "Voir la photo 3" [ref=e33] [cursor=pointer]
+          - button "Voir la photo 4" [ref=e34] [cursor=pointer]
+          - button "Voir la photo 5" [ref=e35] [cursor=pointer]
+          - button "Voir la photo 6" [ref=e36] [cursor=pointer]
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - link "Collection Z’man" [ref=e39] [cursor=pointer]:
+            - /url: /collection-zman
+          - link "4,8 · 6 avis" [ref=e40] [cursor=pointer]:
+            - /url: "#tcar"
+            - generic [aria-hidden] [ref=e41]: ★★★★★
+          - heading [level=1] [ref=e43]:
+            - text: Sac Z’man
+            - emphasis [ref=e44]: — Velours rouge & tissu doré
+        - generic [ref=e45]:
+          - paragraph [ref=e46]:
+            - strong [ref=e47]: 549 MAD
+            - generic "Ancien prix 990 dirhams" [ref=e48]: 990 MAD
+            - generic [ref=e49]: −45 %
+          - paragraph [ref=e50]:
+            - text: Vous économisez
+            - strong [ref=e51]: 441 MAD
+        - 'group "Coloris : Rouge" [ref=e52]':
+          - generic [ref=e53]:
+            - text: "Coloris :"
+            - strong [ref=e54]: Rouge
+          - generic [ref=e55]:
+            - generic [ref=e56]:
+              - radio "Sac Z’man – Tissu velours multicolore & dorures" [ref=e57] [cursor=pointer]
+              - generic [ref=e58]: Multicolore
+            - generic [ref=e60]:
+              - radio "Sac Z’man – Velours vert & tissu doré" [ref=e61] [cursor=pointer]
+              - generic [ref=e62]: Vert
+            - generic [ref=e64]:
+              - radio "Sac Z’man – Velours beige brodé doré" [ref=e65] [cursor=pointer]
+              - generic [ref=e66]: Beige
+            - generic [ref=e68]:
+              - radio "Sac Z’man – Velours rouge & tissu doré" [checked] [ref=e69] [cursor=pointer]
+              - generic [ref=e70]: Rouge
+            - generic [ref=e72]:
+              - radio "Sac Z’man – Violet royal & doré en velours relief" [ref=e73] [cursor=pointer]
+              - generic [ref=e74]: Violet
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - heading "Réservez votre pièce unique." [level=2] [ref=e78]
+            - paragraph [ref=e79]: Choisissez votre offre et vos couleurs, renseignez vos coordonnées et recevez votre commande avec paiement à la livraison.
+          - group "1. Choisissez votre offre" [ref=e80]:
+            - generic [ref=e82]:
+              - generic [ref=e83]:
+                - 'radio "L’Élégance Simple. 1 Sac Z’man au choix : 549 MAD (+ Livraison Gratuite)." [checked] [ref=e84]'
+                - generic [ref=e87] [cursor=pointer]:
+                  - strong [ref=e89]: L’Élégance Simple.
+                  - generic [ref=e90]: "1 Sac Z’man au choix : 549 MAD (+ Livraison Gratuite)."
+              - generic [ref=e91]:
+                - 'radio "Le Duo Signature Recommandé 2 Sacs Z’man au choix. Avantage : Livraison Gratuite + −20 % sur le 2ᵉ sac. Total : 879 MAD au lieu de 1 098 MAD." [ref=e92]'
+                - generic [ref=e95] [cursor=pointer]:
+                  - generic [ref=e96]:
+                    - strong [ref=e97]: Le Duo Signature
+                    - generic [ref=e98]: Recommandé
+                  - generic [ref=e99]: 2 Sacs Z’man au choix.
+                  - generic [ref=e100]:
+                    - text: "Avantage : Livraison Gratuite +"
+                    - generic [ref=e101]: −20 %
+                    - text: sur le 2ᵉ sac.
+                  - generic [ref=e102]: "Total : 879 MAD au lieu de 1 098 MAD."
+        - generic [ref=e103]:
+          - link "Commander directement" [ref=e104] [cursor=pointer]:
+            - /url: "#commander"
+          - button "Ajouter au panier" [ref=e105] [cursor=pointer]
+        - paragraph [ref=e106]: Livraison gratuite · Payez à la réception, après inspection
+        - group "Avis clientes" [ref=e113]:
+          - generic [ref=e114]:
+            - generic [ref=e115]:
+              - link "Donner mon avis" [ref=e116] [cursor=pointer]:
+                - /url: "#avis"
+              - button "Avis précédent" [ref=e117] [cursor=pointer]: ‹
+              - button "Avis suivant" [ref=e118] [cursor=pointer]: ›
+            - tablist "Type d’avis" [ref=e119]:
+              - tab "Avis écrits" [selected] [ref=e120] [cursor=pointer]
+              - tab "Avis audio" [ref=e121] [cursor=pointer]
+            - tabpanel "Avis écrits" [ref=e122]:
+              - list [ref=e123]:
+                - listitem [aria-hidden] [ref=e124]:
+                  - figure [ref=e125]:
+                    - generic [ref=e126]: ★★★★★
+                    - blockquote [ref=e127]: « Maison Sabra, c’est bien plus qu’un sac… c’est une œuvre d’art. La finition est impeccable, et on sent le travail fait main derrière chaque détail. »
+                    - generic [ref=e128]: Salma R.
+                - listitem [ref=e129]:
+                  - figure "Oussama Chahidi" [ref=e130]:
+                    - generic "5 sur 5" [ref=e131]: ★★★★★
+                    - blockquote [ref=e132]: « this is working »
+                - listitem [ref=e134]:
+                  - figure "Oussama" [ref=e135]:
+                    - generic "4 sur 5" [ref=e136]: ★★★★☆
+                    - blockquote [ref=e137]: « the products is good »
+                - listitem [ref=e139]:
+                  - figure "@eddahabitouria" [ref=e140]:
+                    - generic "5 sur 5" [ref=e141]: ★★★★★
+                    - blockquote [ref=e142]: « أحييك مدام بهيجة على ابتكاراتك الرائعة، كل عروضك كانت تعبر عن اللمسة المغربية مزيد من التألق »
+                - listitem [ref=e144]:
+                  - figure "Karima" [ref=e145]:
+                    - generic "5 sur 5" [ref=e146]: ★★★★★
+                    - blockquote [ref=e147]: « J’ai été touchée par l’authenticité des produits. Il allie tradition et élégance avec une touche marocaine que j’adore. Je recommande à 100 %. »
+                - listitem [ref=e149]:
+                  - figure "Salma R." [ref=e150]:
+                    - generic "5 sur 5" [ref=e151]: ★★★★★
+                    - blockquote [ref=e152]: « Maison Sabra, c’est bien plus qu’un sac… c’est une œuvre d’art. La finition est impeccable, et on sent le travail fait main derrière chaque détail. »
+                - listitem [aria-hidden] [ref=e154]:
+                  - figure [ref=e155]:
+                    - generic [ref=e156]: ★★★★★
+                    - blockquote [ref=e157]: « this is working »
+                    - generic [ref=e158]: Oussama Chahidi
+        - region "Le sac en mouvement" [ref=e159]:
+          - heading "Le sac en mouvement" [level=3] [ref=e160]
+          - generic [ref=e161]:
+            - figure "La collection Z’man portée" [ref=e162]:
+              - generic [ref=e163]:
+                - generic "La collection Z’man portée" [ref=e164] [cursor=pointer]
+                - 'button "Lire : La collection Z’man portée" [ref=e165] [cursor=pointer]'
+            - figure "Le coffret Z’man rouge" [ref=e168]:
+              - generic [ref=e169]:
+                - generic "Le coffret Z’man rouge" [ref=e170] [cursor=pointer]
+                - 'button "Lire : Le coffret Z’man rouge" [ref=e171] [cursor=pointer]'
+        - generic [ref=e174]:
+          - group [ref=e175]:
+            - generic "Description" [ref=e176] [cursor=pointer]
+            - generic [ref=e180]:
+              - paragraph [ref=e181]: Le sac Z'man marie un velours vert profond à un tissu doré, réhaussé d'une chaîne dorée. Façonné à la main au Maroc, il se porte à l'épaule ou à la main, de la journée aux soirées.
+              - paragraph [ref=e182]: "Son format compact accueille l'essentiel : téléphone, clés, portefeuille et rouge à lèvres."
+            - list [ref=e183]:
+              - listitem [ref=e184]:
+                - generic [ref=e191]:
+                  - strong [ref=e192]: Fait main
+                  - generic [ref=e193]: Chaque sac est façonné par nos artisans.
+              - listitem [ref=e194]:
+                - generic [ref=e200]:
+                  - strong [ref=e201]: Cuir et tissu berbère
+                  - generic [ref=e202]: Des matières nobles, assemblées avec soin.
+              - listitem [ref=e203]:
+                - generic [ref=e209]:
+                  - strong [ref=e210]: Prêt à offrir
+                  - generic [ref=e211]: Livré dans son emballage Maison Sabra.
+          - group [ref=e212]:
+            - generic "Dimensions et détails" [ref=e213] [cursor=pointer]
+          - group [ref=e217]:
+            - generic "Livraison et retours" [ref=e218] [cursor=pointer]
+    - generic [ref=e222]:
+      - img "Déballage du sac Z’man rouge" [ref=e223]
+      - generic [ref=e224]:
+        - heading "Dans votre colis" [level=2] [ref=e225]
+        - paragraph [ref=e226]: Votre sac Z’man, sa chaîne détachable et son écrin satin, prêt à offrir.
+    - region "Donnez votre avis" [ref=e227]:
+      - heading "Donnez votre avis" [level=2] [ref=e228]
+      - paragraph [ref=e229]:
+        - text: Votre avis sur le
+        - strong [ref=e230]: Sac Z’man – Velours rouge & tissu doré
+        - text: . Il sera publié après vérification par notre équipe.
+      - generic [ref=e231]:
+        - group "Votre note" [ref=e232]:
+          - generic [ref=e234]:
+            - radio "5 sur 5" [ref=e235]
+            - generic "5 sur 5" [ref=e236] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e238]: ★
+            - radio "4 sur 5" [ref=e239]
+            - generic "4 sur 5" [ref=e240] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e242]: ★
+            - radio "3 sur 5" [ref=e243]
+            - generic "3 sur 5" [ref=e244] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e246]: ★
+            - radio "2 sur 5" [ref=e247]
+            - generic "2 sur 5" [ref=e248] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e250]: ★
+            - radio "1 sur 5" [ref=e251]
+            - generic "1 sur 5" [ref=e252] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e254]: ★
+        - generic [ref=e255]:
+          - generic [ref=e256]: Votre prénom
+          - textbox "Votre prénom" [ref=e257]:
+            - /placeholder: Ex. Salma R.
+        - generic [ref=e258]:
+          - generic [ref=e259]: Votre avis
+          - textbox "Votre avis" [ref=e260]:
+            - /placeholder: Qualité, finitions, livraison… qu’avez-vous pensé du sac ?
+        - generic [aria-hidden] [ref=e261]:
+          - generic [ref=e262]: Site web
+          - textbox [ref=e263]
+        - button "Envoyer mon avis" [ref=e264] [cursor=pointer]
+    - region "Questions fréquentes." [ref=e265]:
+      - heading "Questions fréquentes." [level=2] [ref=e266]
+      - generic [ref=e267]:
+        - group [ref=e268]:
+          - generic "Puis-je ouvrir le colis avant de payer ? +" [ref=e269] [cursor=pointer]
+        - group [ref=e270]:
+          - generic "Et si la couleur ne me convient pas ? +" [ref=e271] [cursor=pointer]
+        - group [ref=e272]:
+          - generic "Comment vous joindre ? +" [ref=e273] [cursor=pointer]
+  - contentinfo [ref=e274]:
+    - paragraph [ref=e275]:
+      - strong [ref=e276]: Maison Sabra
+      - text: — créations artisanales inspirées du patrimoine marocain.
+    - paragraph [ref=e277]:
+      - link "Livraison" [ref=e278] [cursor=pointer]:
+        - /url: https://maisonsabra.ma/livraison-maison-sabra/
+      - text: ·
+      - link "Retours" [ref=e279] [cursor=pointer]:
+        - /url: https://maisonsabra.ma/retours-reclamations-maison-sabra/
+      - text: ·
+      - link "Confidentialité" [ref=e280] [cursor=pointer]:
+        - /url: https://maisonsabra.ma/privacy-policy/
+      - text: ·
+      - link "Nos politiques" [ref=e281] [cursor=pointer]:
+        - /url: https://maisonsabra.ma/nos-politiques-maison-sabra/
+    - paragraph [ref=e282]:
+      - link "Instagram @maison.sabra" [ref=e283] [cursor=pointer]:
+        - /url: https://www.instagram.com/maison.sabra/
+    - paragraph [ref=e284]:
+      - link "0697 18 01 95" [ref=e286] [cursor=pointer]:
+        - /url: tel:+212697180195
+      - text: ·
+      - link "contact@maisonsabra.com" [ref=e288] [cursor=pointer]:
+        - /url: mailto:contact@maisonsabra.com
+    - paragraph [ref=e289]: © 2026 Maison Sabra
+  - text: ✓ +
+  - link "Panier, 0 article" [ref=e290] [cursor=pointer]:
+    - /url: /commande
+    - generic [aria-hidden] [ref=e294]: "0"
+  - link "Commander ou poser une question sur WhatsApp" [ref=e295] [cursor=pointer]:
+    - /url: https://wa.me/212697180195?text=Bonjour%2C%20j%E2%80%99ai%20une%20question%20sur%20Sac%20Z%E2%80%99man%20%E2%80%93%20Velours%20rouge%20%26%20tissu%20dor%C3%A9%20%C2%B7%20Rouge
+    - generic [ref=e298]: WhatsApp
+  - generic [ref=e301]:
+    - button "Menu" [ref=e302]
+    - button "Inspect" [ref=e308]
+    - button "Audit" [ref=e312]
+    - button "Settings" [ref=e317]

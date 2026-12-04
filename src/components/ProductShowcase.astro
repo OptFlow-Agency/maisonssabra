@@ -1,0 +1,24 @@
+---
+import type { CmsShowcase } from '../lib/cms';
+import { showcaseHeading, showcaseItemsHtml } from '../lib/product-showcase';
+import '../styles/product-showcase.css';
+interface Props { showcase?: CmsShowcase | null }
+const { showcase } = Astro.props;
+---
+<section class="product-showcase" data-product-showcase hidden={!showcase?.items?.length} aria-labelledby="showcase-heading">
+  <div class="showcase-header">
+    <div>
+      <h2 id="showcase-heading" data-showcase-heading>{showcase?.heading || showcaseHeading}</h2>
+      <p data-showcase-intro hidden={!showcase?.introduction}>{showcase?.introduction}</p>
+    </div>
+    <div class="showcase-controls" data-showcase-controls hidden>
+      <button type="button" data-showcase-prev aria-label="Médias précédents" aria-controls="showcase-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12" /></svg></button>
+      <button type="button" data-showcase-next aria-label="Médias suivants" aria-controls="showcase-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 6 6 6-6 6M16 12H4" /></svg></button>
+    </div>
+  </div>
+  <ul class="showcase-track" id="showcase-track" data-showcase-track aria-label="Images et vidéos du produit" set:html={showcaseItemsHtml(showcase)} />
+</section>
+<script>
+  import { initShowcase } from '../lib/product-showcase';
+  document.querySelectorAll<HTMLElement>('[data-product-showcase]').forEach(initShowcase);
+</script>

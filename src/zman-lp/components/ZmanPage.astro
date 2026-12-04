@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import OrderForm from "./OrderForm.astro";
 import Hero from "./Hero.astro";
+import ProductShowcase from "../../components/ProductShowcase.astro";
 import Story from "./Story.astro";
 import Faq from "./Faq.astro";
 import SiteFooter from "./SiteFooter.astro";
@@ -58,8 +59,8 @@ const crmOffers = await loadBundles();
   {catalog && <script type="application/json" id="catalog-models" set:html={JSON.stringify(models).replace(/</g, "\\u003c")} />}
   <main id="main">
     <Hero models={models} initial={initial} />
-    <Story initial={initial} bladi={bladi} />
-    <section class="parcel editorial">{!bladi && <img src="/zmancollection/lp/assets/videos/zman-deballage-rouge.jpg" loading="lazy" width="540" height="960" alt="Déballage du sac Z’man rouge"/>}<div><h2>Dans votre colis</h2>{bladi ? <p>Votre sac Maison Sabra, dans son emballage, prêt à offrir.</p> : <p>Votre sac Z’man, sa chaîne détachable et son écrin satin, prêt à offrir.</p>}</div></section>
+    <Story initial={initial} />
+    <ProductShowcase showcase={initial.showcase} />
     <!-- Avis : la cliente écrit le sien. Enregistré dans le CMS (Ventes → Avis) en attente de validation, lié au modèle affiché. -->
     <section class="review-form-wrap" id="avis" aria-labelledby="h-review">
       <h2 id="h-review">Donnez votre avis</h2>

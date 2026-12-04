@@ -1,3 +1,4 @@
+import { showcaseFromProduct } from "./product-showcase";
 import { fallback, registerSizes, type Collection, type Product } from "../data/products";
 import { cmsEnabled, fetchProducts, type CmsProduct } from "./cms";
 
@@ -18,6 +19,8 @@ export function fromCms(r: CmsProduct): Product | null {
 
   return {
     slug: r.slug,
+    craftsmanship: r.craftsmanship ?? null,
+    showcase: showcaseFromProduct(r),
     name: r.name,
     price: r.price,
     was: r.was_price ?? undefined,

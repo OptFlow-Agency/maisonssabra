@@ -12,6 +12,16 @@ const endpoint = (path: string) => `${BASE}/api/store/${TENANT}/${path}`;
 /* ---------- Wire types (mirrors endpoints/store/serialize.ts and index.ts) ---------- */
 export type CmsMedia = { url: string; alt: string; width: number | null; height: number | null; sizes: { 480?: string; 800?: string } };
 
+export type CmsShowcase = {
+  heading: string; introduction: string | null;
+  items: (CmsMedia & { kind: 'image' | 'video'; caption: string | null; poster: string | null })[];
+};
+
+export type CmsCraftsmanship = {
+  title: string | null; story: string[]; image: CmsMedia | null;
+  brand_story: { slug: string; title: string } | null;
+};
+
 export type CmsVariant = {
   name: string; sku: string | null; price: number; was_price: number | null; color: string | null; image: CmsMedia | null;
   stock_status: StockStatus; purchasable: boolean; stock_left: number | null;
@@ -23,6 +33,8 @@ export type CmsProduct = {
   image: string | null; image2: string | null; image_sizes: CmsMedia["sizes"]; image2_sizes: CmsMedia["sizes"];
   alt: string; description: string; is_new: boolean; collection: string | null; collections: string[]; sort_order: number;
   short_description: string | null;
+  craftsmanship?: CmsCraftsmanship | null;
+  showcase?: CmsShowcase | null;
   images: (CmsMedia & { kind: string })[];
   benefits: { icon: string; title: string; description: string | null }[];
   promotion: { label: string | null; ends_at: string | null } | null;

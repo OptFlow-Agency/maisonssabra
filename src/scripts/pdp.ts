@@ -1,3 +1,6 @@
+import { renderShowcase } from "../lib/product-showcase";
+import { renderCraftsmanship } from "../lib/product-craftsmanship";
+import type { CmsCraftsmanship, CmsShowcase } from "../lib/cms";
 // Product page: gallery, colourway switch, CMS variants, stock, benefits, reviews, quantity offer, sticky buy bar.
 // Everything shown comes from the CMS (via the page data or the store API); nothing commercial is hardcoded here.
 import { addToCart } from "./cart";
@@ -11,6 +14,8 @@ import { whatsappLink } from "../data/site";
 type Pic = { src: string; w480: string; w800: string };
 type Var = { name: string; color: string | null; price: number; was: number | null; img: Pic | null; buyable: boolean; left: number | null };
 type V = {
+  craftsmanship?: CmsCraftsmanship | null;
+  showcase?: CmsShowcase | null;
   slug: string; name: string; short: string; price: number; was: number | null; save: number; pct: number; alt: string;
   copy: string; long: string[]; specs: { label: string; value: string }[]; care: string | null;
   imgs: Pic[]; thumb: string; perks: { title: string; text: string | null; icon: string }[]; left: number | null; buyable: boolean; promo: string | null; variants: Var[];
@@ -219,6 +224,8 @@ function init(root: HTMLElement) {
   function paintDetails() {
     const specsBox = root.querySelector<HTMLElement>("[data-specs]");
     if (!specsBox) return;
+    renderCraftsmanship(root, cur.craftsmanship);
+    renderShowcase(root, cur.showcase);
     $("[data-long]")?.replaceChildren(...cur.long.map((t) => mk("p", "m-0 whitespace-pre-line", t)));
     const rows = [...cur.specs, ...(cur.care ? [{ label: "Entretien", value: cur.care }] : [])];
     show($("[data-specs-wrap]"), rows.length > 0);

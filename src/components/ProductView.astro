@@ -1,4 +1,6 @@
 ---
+import ProductShowcase from "./ProductShowcase.astro";
+import ProductCraftsmanship from "./ProductCraftsmanship.astro";
 import Page from "../layouts/Page.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import ProductCard from "./ProductCard.astro";
@@ -45,6 +47,8 @@ const family = products.filter((x) => x.collection === col);
 const shortName = (x: Product) => { const s = x.slug.replace(/^(zman|bladi)-/, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
 const pic = (src: string) => ({ src, w480: variant(src, 480), w800: variant(src, 800) });
 const data = family.map((x) => ({
+  craftsmanship: x.craftsmanship ?? null,
+  showcase: x.showcase ?? null,
   slug: x.slug, name: x.name, short: shortName(x), price: x.price, was: x.was ?? null, save: saving(x), pct: discount(x),
   alt: x.alt, copy: intro(x), long: longOf(x), specs: x.specs ?? [], care: x.care ?? null,
   imgs: (x.gallery?.length ? x.gallery : [x.img, x.img2].filter(Boolean) as string[]).map(pic),
@@ -269,6 +273,10 @@ const hasDetails = data.some((d) => d.long.length > 0 || d.specs.length > 0 || !
           </div>
         </section>
       )}
+
+      <ProductCraftsmanship craft={p.craftsmanship} class="mt-16 border-t border-gold/40 pt-12 min-[48rem]:mt-24" />
+
+      <ProductShowcase showcase={p.showcase} />
 
       {hasPolicy && (
         <section class="mt-14 max-w-3xl min-[48rem]:mt-20" aria-labelledby="policy-title">

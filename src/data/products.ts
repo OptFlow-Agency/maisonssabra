@@ -1,3 +1,5 @@
+import type { CmsCraftsmanship, CmsShowcase } from "../lib/cms";
+
 export type Collection = "bladi" | "zman";
 
 /** Pre-sized renditions of a CMS image. Bundled images follow the `name-480.webp` convention instead. */
@@ -38,6 +40,8 @@ export type Product = {
   /** Name of a live scheduled promotion, when the CMS has one. */
   promoLabel?: string;
   shortDescription?: string;
+  craftsmanship?: CmsCraftsmanship | null;
+  showcase?: CmsShowcase | null;
   /** CMS-curated related products (slugs, in order). */
   related?: string[];
   /** Specifications as the CMS holds them (dimensions, materials, closure…). Empty: no panel. */

@@ -1,3 +1,4 @@
+import { showcaseFromProduct } from "../../lib/product-showcase";
 /**
  * Catalogue Z'man — source unique : le CRM (collection « zman », produits actifs, triés par ordre).
  * Plus aucune donnée produit en dur : nom, prix, galerie, textes, avantages et fiche technique viennent de la base.
@@ -25,6 +26,7 @@ function toModel(row) {
   const first = row.images?.[0];
   return {
     id,
+    craftsmanship: row.craftsmanship ?? null,
     collection,
     slug: row.slug,
     brand: "Maison Sabra",
@@ -39,8 +41,7 @@ function toModel(row) {
     officialDescription: row.description || row.short_description || "",
     // Description complète du CMS : carte « Description » de la fiche.
     description: row.description || "",
-    // Vidéos « Le sac en mouvement » du produit (CMS, 5 Mo max chacune). Vide : section masquée.
-    videos: (row.videos || []).filter((v) => v.url).map((v) => ({ url: v.url, poster: v.poster, caption: v.caption, width: v.width, height: v.height })),
+    showcase: showcaseFromProduct(row),
     // icon : SVG Lucide choisi dans le CRM (champ « icon »), coche par défaut — même jeu que la fiche produit.
     benefits: (row.benefits || []).map((b) => ({ title: b.title, description: b.description, icon: benefitIcon(b.icon) })),
     materials: d.materials || null,

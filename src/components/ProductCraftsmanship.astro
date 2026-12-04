@@ -1,0 +1,22 @@
+---
+import type { CmsCraftsmanship } from "../lib/cms";
+interface Props { craft?: CmsCraftsmanship | null; class?: string }
+const { craft, class: className = "" } = Astro.props;
+const visible = !!(craft?.title || craft?.story?.length);
+const im = craft?.image;
+---
+<section class={`product-craft ${className}`} data-product-craft hidden={!visible} aria-label="Savoir-faire">
+  <div>
+    <h2 data-craft-title hidden={!craft?.title}>{craft?.title}</h2>
+    <div data-craft-story>{craft?.story?.map((p) => <p>{p}</p>)}</div>
+  </div>
+  <img data-craft-image hidden={!im} src={im ? im.sizes?.[800] || im.url : undefined} alt={im?.alt || ""} width={im?.width || undefined} height={im?.height || undefined} loading="lazy" />
+</section>
+<style>
+  .product-craft { display: grid; align-items: center; gap: 32px; }
+  .product-craft[hidden], [hidden] { display: none !important; }
+  h2 { margin: 0 0 24px; }
+  p { white-space: pre-line; }
+  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+  @media (min-width: 768px) { .product-craft:has(img:not([hidden])) { grid-template-columns: 1fr 1fr; } }
+</style>

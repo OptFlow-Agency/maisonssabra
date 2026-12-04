@@ -7,7 +7,6 @@ import ReviewTabs from "../../components/ReviewTabs.astro";
 import { descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
 import { groupReviews } from "../../lib/review-tabs.js";
-import { showcaseVideos, videosHtml } from "../lib/videos.js";
 import { cmsEnabled, fetchReviews } from "../../lib/cms";
 const { initial, models: P } = Astro.props;
 const first = initial.images[0];
@@ -105,11 +104,6 @@ const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span
             </Fragment>
           </ReviewTabs>
         </div>
-        <section class="vcards" id="vcards" aria-labelledby="vcards-h">
-          <h3 id="vcards-h">Le sac en mouvement</h3>
-          <div class="vcards-list" id="vcards-list" set:html={videosHtml(showcaseVideos(initial))} />
-        </section>
-
         <div class="pdp-accs">
           <details class="pdp-acc" id="acc-desc" open hidden={!desc && !initial.benefits.length}>
             <summary>Description<Fragment set:html={chev} /></summary>
@@ -136,19 +130,4 @@ const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span
     history.replaceState(null, "", "#avis");
     setTimeout(() => document.querySelector<HTMLInputElement>("#review-form input[name=rating]")?.focus({ preventScroll: true }), smooth ? 600 : 0);
   });
-</script>
-<script>
-  // Délégation : les cartes sont remplacées au changement de coloris (app.js), le gestionnaire reste.
-  const list = document.getElementById("vcards-list");
-  const sync = (v: HTMLVideoElement) => { const card = v.closest(".vcard")!, on = !v.paused; card.classList.toggle("is-playing", on); card.querySelector("button")?.setAttribute("aria-pressed", String(on)); };
-  list?.addEventListener("click", (e) => {
-    const card = (e.target as HTMLElement).closest(".vcard"); if (!card) return;
-    const v = card.querySelector("video")!;
-    if (v.paused) {
-      list.querySelectorAll("video").forEach((o) => { if (o !== v) o.pause(); });
-      v.play().catch(() => {});
-    } else v.pause();
-  });
-  list?.addEventListener("play", (e) => sync(e.target as HTMLVideoElement), true);
-  list?.addEventListener("pause", (e) => sync(e.target as HTMLVideoElement), true);
 </script>
