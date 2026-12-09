@@ -266,7 +266,7 @@ function flashAdded(btn: HTMLElement) {
   const label = btn.querySelector<HTMLElement>("[data-add-label]");
   btn.dataset.added = "true";
   if (label) label.textContent = "✓ Ajouté";
-  window.setTimeout(() => { btn.dataset.added = "false"; if (label) label.textContent = "+ Ajouter"; }, 1800);
+  window.setTimeout(() => { btn.dataset.added = "false"; if (label) label.textContent = label.dataset.defaultLabel ?? "+ Ajouter"; }, 1800);
 }
 
 document.addEventListener("click", (e) => {

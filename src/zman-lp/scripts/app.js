@@ -87,6 +87,9 @@ import { renderShowcase } from "../../lib/product-showcase";
     updateDispatch();
     loadReviews(m);
     $("#p-price").innerHTML = money(m.price);
+    $$("[data-sticky-collection]").forEach(el => { el.textContent = m.collection === "bladi" ? "Bladi" : "Z’man"; });
+    const stickyRef = $(".sticky-reference");
+    if (stickyRef) { stickyRef.textContent = money(m.referencePrice); stickyRef.hidden = !(C.showReferencePrice && m.referencePrice > m.price); }
     var ref = $("#p-ref");
     if (C.showReferencePrice && m.referencePrice > m.price) { ref.hidden = false; ref.innerHTML = money(m.referencePrice); ref.setAttribute("aria-label", "Ancien prix " + m.referencePrice + " dirhams"); }
     else ref.hidden = true;

@@ -60,7 +60,7 @@ const arrow = `<svg width="18" height="12" viewBox="0 0 18 12" fill="none" strok
             </span>
           </>
         );
-        const cls = `group/t relative block size-full overflow-hidden rounded-xl ${t.img.fit ? "bg-card-beige" : "bg-burgundy-deep"} no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy`;
+        const cls = `group/t relative block size-full overflow-hidden rounded-none ${t.img.fit ? "bg-card-beige" : "bg-burgundy-deep"} no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy`;
         return (
           <li class={`bento-${t.area}`} data-reveal style={`--d:${0.08 * i}s`}>
             {href ? <a class={cls} href={href} aria-label={label}>{body}</a> : <div class={cls} role="group" aria-label={label}>{body}</div>}

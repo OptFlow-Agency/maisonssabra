@@ -14,7 +14,7 @@
 .showcase-item { min-width: 0; }
 .showcase-item:first-child, .showcase-item:last-child:nth-child(even) { grid-column: 1 / -1; }
 .showcase-item figure { margin: 0; }
-.showcase-item img, .showcase-item video { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid rgb(120 20 58 / .08); background: #ece0cc; }
+.showcase-item img, .showcase-item video { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0; border: 1px solid rgb(120 20 58 / .08); background: #ece0cc; }
 .showcase-item video { object-fit: contain; }
 .showcase-item:first-child img, .showcase-item:first-child video, .showcase-item:last-child:nth-child(even) img, .showcase-item:last-child:nth-child(even) video { aspect-ratio: 4 / 3; }
 .showcase-item figcaption { padding: 12px 2px 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }

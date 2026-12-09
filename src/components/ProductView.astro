@@ -317,7 +317,7 @@ const hasDetails = data.some((d) => d.long.length > 0 || d.specs.length > 0 || !
       {related.length > 0 && (
         <section class="mt-20 min-[48rem]:mt-28" aria-labelledby="related-title">
           <h2 id="related-title" class="mb-10 text-step-2">Vous aimerez aussi</h2>
-          <div class="grid grid-cols-2 gap-x-4 gap-y-10 min-[60rem]:grid-cols-4 min-[60rem]:gap-x-6">
+          <div class="grid grid-cols-2 gap-2 min-[60rem]:grid-cols-4 min-[60rem]:gap-3">
             {related.map((r, i) => <div class:list={[related.length % 2 === 1 && i === related.length - 1 && "max-[59.99rem]:hidden"]}><ProductCard product={r} /></div>)}
           </div>
         </section>

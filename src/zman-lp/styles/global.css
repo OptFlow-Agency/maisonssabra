@@ -1,10 +1,11 @@
+@import "../../styles/square-controls.css";
 :root{
   --ivory:#faf6ef; --cream:#f3ecdf; --stone:#e6dccb; --espresso:#2a1d18; --muted:#6b5a50;
   --burgundy:#6e1e3a; --burgundy-d:#561430; --gold:#a98440; --gold-l:#d9c08a; --line:#ddd1bd;
   --ok:#1d6b46; --err:#a4262c;
   --serif:"Playfair Display Variable","Playfair Display",Georgia,serif;
   --sans:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --label:"Montserrat Variable",Montserrat,system-ui,sans-serif;
-  --r:14px; --gut:clamp(16px,4vw,40px);
+  --r:0px; --gut:clamp(16px,4vw,40px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -188,11 +189,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy);outline:2px
 .site-footer p{margin:0 0 6px}
 .site-footer a{color:var(--espresso)}
 
-.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom));background:rgba(250,246,239,.97);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,29,24,.08)}
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;padding:14px var(--gut) calc(14px + env(safe-area-inset-bottom));background:rgba(250,246,239,.97);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,29,24,.08)}
 .sticky-cta[hidden]{display:none}
-.sticky-price{display:flex;flex-direction:column;font-family:var(--serif);font-size:1.4rem;font-weight:600;line-height:1.1}
+.sticky-price{display:flex;flex-direction:column;font-family:var(--serif);font-size:1.2rem;font-weight:600;line-height:1.05}
 .sticky-price small{font:500 .68rem var(--sans);color:var(--muted)}
-.sticky-cta .btn{flex:1;padding:0 12px;font-size:.78rem}
+.sticky-price .sticky-reference{text-decoration:line-through}
+.sticky-cta .btn{flex:1;min-height:50px;padding:0 6px;font-size:.4rem;letter-spacing:0;white-space:nowrap;border-radius:0}
 
 /* ≥ 720 */
 @media (min-width:720px){
@@ -390,7 +392,7 @@ body[data-view="thanks"]>*:not(#view-thanks):not(script){display:none!important}
 .up-opt .offer-input:focus-visible+.up-card{outline:3px solid var(--gold);outline-offset:2px}
 .up-summary .s-item .s-price{margin-left:auto;font-weight:700;font-size:.9rem;white-space:nowrap}
 .up-summary .s-item .s-price s{color:var(--muted);font-weight:500;margin-right:6px}
-.up-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom));background:rgba(250,246,239,.97);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,29,24,.08)}
+.up-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:14px;padding:14px var(--gut) calc(14px + env(safe-area-inset-bottom));background:rgba(250,246,239,.97);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,29,24,.08)}
 .up-bar-total{display:flex;flex-direction:column;line-height:1.1}
 .up-bar-total small{color:var(--muted);font-size:.72rem}
 .up-bar-total strong{font:600 1.55rem/1.1 var(--serif)}
@@ -445,7 +447,7 @@ body[data-view="thanks"]>*:not(#view-thanks):not(script){display:none!important}
 .editorial img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
 .editorial blockquote{font:italic 500 32px var(--serif);color:var(--burgundy);margin:24px 0}
 .steps ol{padding-left:24px}.steps li{padding:8px}
-.sticky-cta .btn{flex-direction:column;gap:4px;font-size:16px}
+.sticky-cta .btn{flex-direction:row;gap:0;font-size:clamp(12px,3.4vw,15px);white-space:nowrap}
 .sticky-cta small{font-size:12px;font-weight:400}
 .g-slide{overflow:hidden}.g-slide.zoomed img{transform:scale(1.8)}
 [hidden]{display:none!important}
@@ -687,7 +689,7 @@ em,blockquote{font-synthesis:none}
 /* Prix : une ligne nette, sans encadré */
 .price-box{margin:0;padding:0 0 20px;border:0;border-bottom:1px solid var(--pdp-edge);border-radius:0;background:none}
 .hero-panel .price-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0}
-.hero-panel .price{font:600 26px/1.1 var(--label);color:var(--pdp-ink)}
+.hero-panel .price{font:600 26px/1.1 var(--serif);color:var(--pdp-ink)}
 .hero-panel #p-ref{font:400 17px/1 var(--label);color:var(--pdp-soft)}
 #discount{padding:5px 11px;border-radius:99px;background:#f4e3d9;color:var(--pdp-wine);font:600 13px/1 var(--label)}
 .hero-panel .saving{margin:8px 0 0;padding:0;border:0;font:500 14px/1.4 var(--label);color:var(--pdp-soft)}
@@ -706,8 +708,11 @@ em,blockquote{font-synthesis:none}
 #stock-note{font:600 13px var(--label);color:var(--pdp-wine)}
 
 /* Actions : boutons pleine largeur, arrondis */
-.purchase-actions{display:grid;gap:10px}
-.purchase-actions .btn{min-height:56px;border-radius:0;font:600 15px/1.2 var(--label);letter-spacing:.02em;transition:background-color .2s,color .2s,transform .2s cubic-bezier(.16,1,.3,1)}
+.purchase-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px}
+.purchase-price{display:flex;flex-direction:column;white-space:nowrap;font:500 1rem/1.2 var(--serif);color:var(--espresso)}
+.purchase-price strong{font:600 1rem/1.1 var(--serif)}
+.purchase-price small{font:500 .62rem/1.25 var(--label);color:var(--muted)}
+.purchase-actions .btn{min-height:50px;border-radius:0;font:600 15px/1.2 var(--label);letter-spacing:.02em;padding:8px;transition:background-color .2s,color .2s,transform .2s cubic-bezier(.16,1,.3,1)}
 .purchase-actions .btn:active{transform:scale(.985)}
 .purchase-actions .btn-primary{box-shadow:0 10px 24px -14px rgba(120,20,58,.7)}
 .purchase-actions .btn-ghost{border-width:1.5px;background:#fff}
@@ -797,3 +802,21 @@ em,blockquote{font-synthesis:none}
   .hero-panel > .assurance { margin:0 }
 
 }
+
+/* Cards follow the shared square-corner treatment. */
+.color-card, .offer-card, .up-card, .up-img, .summary, .summary img,
+.confirmation, .up-current, .ty-steps li, .pillar, .tcar figure {
+  border-radius: 0;
+}
+
+/* Product imagery and selection cards use square corners throughout. */
+.g-main, .hero-gallery .g-thumb,
+.sw label, .sw img, .hero-panel .sw label, .hero-panel .sw img,
+.pdp-acc, .pdp-acc summary:focus-visible,
+.finish-img img, .moment img, .story-macro figure, .editorial img,
+.checkout-step .summary, .checkout-step .summary img {
+  border-radius: 0;
+}
+.hero-panel #p-ref { font-family: var(--serif); }
+
+#review-form input, #review-form textarea, #review-form select { border-radius: 0; }

@@ -5,6 +5,7 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 @import "./tokens.css";
+@import "./square-controls.css";
 
 /* Hover effects only where a real hover exists; touch devices get the always-visible state. */
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));

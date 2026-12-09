@@ -23,7 +23,7 @@ const filters = [{ key: 'all', label: 'Tous les produits' }, { key: 'zman', labe
             {filters.map((f) => <option value={f.key}>{f.label}</option>)}
           </select>
         </label>
-        <div class="hidden max-w-full gap-1 overflow-x-auto rounded-full border border-gold/25 bg-white p-1 md:flex" role="group" aria-label="Filtrer les produits">
+        <div class="hidden max-w-full gap-1 overflow-x-auto rounded-none border border-gold/25 bg-white p-1 md:flex" role="group" aria-label="Filtrer les produits">
           {filters.map((filter) => <button type="button" data-product-filter={filter.key} aria-pressed={filter.key === 'all' ? 'true' : 'false'} class="min-h-11 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-5 text-[.625rem] font-medium uppercase tracking-[.1em] text-ink-soft transition-colors hover:text-burgundy aria-pressed:bg-burgundy aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-burgundy focus-visible:outline-offset-2">{filter.label}</button>)}
         </div>
       </>}
@@ -31,7 +31,7 @@ const filters = [{ key: 'all', label: 'Tous les produits' }, { key: 'zman', labe
     {products.length === 0 && <p class="text-sm text-ink-soft">Aucun produit dans cette collection pour le moment.</p>}
     <p class="m-0 py-10 text-center font-display text-xl text-burgundy" data-product-empty role="status" hidden>La collection Atar arrive bientôt.</p>
     <!-- Same card and grid as the home page selection; cards stretch so prices line up. -->
-    <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
+    <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-3 md:gap-3 lg:grid-cols-4 lg:gap-3">
       {products.map((p, i) => <li data-product-collection={p.collection}><ProductCard product={p} eager={i < 2} /></li>)}
     </ul>
   </div>
