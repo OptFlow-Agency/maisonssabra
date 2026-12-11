@@ -27,3 +27,17 @@
   .showcase-item img, .showcase-item video, .showcase-item:first-child img, .showcase-item:first-child video, .showcase-item:last-child:nth-child(even) img, .showcase-item:last-child:nth-child(even) video { aspect-ratio: 3 / 4; }
   .showcase-track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 }
+
+/* Showcase media belongs with the purchase controls in the product column. */
+.product-showcase--compact {
+  width: 100%; min-width: 0; max-width: 100%; margin: 20px 0 0; padding: 0; border-top: 0;
+}
+.product-showcase--compact .showcase-header { gap: 12px; margin-bottom: 16px; }
+.product-showcase--compact h2 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+.product-showcase--compact .showcase-controls button { width: 36px; height: 36px; }
+.product-showcase--compact .showcase-item { flex-basis: calc((100% - 8px) / 2); }
+.product-showcase--compact .showcase-item img,
+.product-showcase--compact .showcase-item video { aspect-ratio: 3 / 4; }
+
+/* Avoid an empty heading row when there is no introduction or carousel navigation. */
+.showcase-header:has([data-showcase-intro][hidden]):has([data-showcase-controls][hidden]) { display: none; }

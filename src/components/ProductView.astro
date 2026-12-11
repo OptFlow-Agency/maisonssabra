@@ -246,6 +246,8 @@ const hasDetails = data.some((d) => d.long.length > 0 || d.specs.length > 0 || !
               {reassure.map((t) => <li class="flex items-start gap-2.5"><span class="mt-px shrink-0 text-burgundy [&_svg]:block"><Fragment set:html={tick} /></span>{t}</li>)}
             </ul>
           )}
+
+          <ProductShowcase showcase={p.showcase} compact />
         </div>
       </div>
 
@@ -276,7 +278,6 @@ const hasDetails = data.some((d) => d.long.length > 0 || d.specs.length > 0 || !
 
       <ProductCraftsmanship craft={p.craftsmanship} class="mt-16 border-t border-gold/40 pt-12 min-[48rem]:mt-24" />
 
-      <ProductShowcase showcase={p.showcase} />
 
       {hasPolicy && (
         <section class="mt-14 max-w-3xl min-[48rem]:mt-20" aria-labelledby="policy-title">

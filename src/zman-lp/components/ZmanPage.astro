@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import OrderForm from "./OrderForm.astro";
 import Hero from "./Hero.astro";
-import ProductShowcase from "../../components/ProductShowcase.astro";
 import Story from "./Story.astro";
 import Faq from "./Faq.astro";
 import SiteFooter from "./SiteFooter.astro";
@@ -60,7 +59,6 @@ const crmOffers = await loadBundles();
   <main id="main">
     <Hero models={models} initial={initial} />
     <Story initial={initial} />
-    <ProductShowcase showcase={initial.showcase} />
     <!-- Avis : la cliente écrit le sien. Enregistré dans le CMS (Ventes → Avis) en attente de validation, lié au modèle affiché. -->
     <section class="review-form-wrap" id="avis" aria-labelledby="h-review">
       <h2 id="h-review">Donnez votre avis</h2>

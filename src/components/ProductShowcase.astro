@@ -2,13 +2,13 @@
 import type { CmsShowcase } from '../lib/cms';
 import { showcaseHeading, showcaseItemsHtml } from '../lib/product-showcase';
 import '../styles/product-showcase.css';
-interface Props { showcase?: CmsShowcase | null }
-const { showcase } = Astro.props;
+interface Props { showcase?: CmsShowcase | null; compact?: boolean }
+const { showcase, compact = false } = Astro.props;
 ---
-<section class="product-showcase" data-product-showcase hidden={!showcase?.items?.length} aria-labelledby="showcase-heading">
+<section class:list={["product-showcase", compact && "product-showcase--compact"]} data-product-showcase hidden={!showcase?.items?.length} aria-labelledby="showcase-heading">
   <div class="showcase-header">
     <div>
-      <h2 id="showcase-heading" data-showcase-heading>{showcase?.heading || showcaseHeading}</h2>
+      <h2 id="showcase-heading" data-showcase-heading hidden>{showcase?.heading || showcaseHeading}</h2>
       <p data-showcase-intro hidden={!showcase?.introduction}>{showcase?.introduction}</p>
     </div>
     <div class="showcase-controls" data-showcase-controls hidden>

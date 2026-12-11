@@ -3,6 +3,7 @@
 import { money } from "../lib/copy.js";
 import { ShieldCheck, Truck, RefreshCcw, MessageCircle, ChevronDown } from "lucide-static";
 import Details from "./Details.astro";
+import ProductShowcase from "../../components/ProductShowcase.astro";
 import ReviewTabs from "../../components/ReviewTabs.astro";
 import { descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
@@ -86,6 +87,7 @@ const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span
           <button type="button" class="btn btn-ghost" id="catalog-add">Ajouter au panier</button>
         </div>
         <p class="assurance"><span aria-hidden="true" set:html={Truck} />Livraison gratuite · Payez à la réception, après inspection</p>
+        <ProductShowcase showcase={initial.showcase} compact />
 
         <div class="tcar" id="tcar" role="group" aria-label="Avis clientes" hidden={!rs.count}>
           <ReviewTabs id="tcar" selected={reviewFormat}>
