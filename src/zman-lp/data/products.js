@@ -1,3 +1,4 @@
+import { optimizeMedia } from "../../lib/media";
 import { showcaseFromProduct } from "../../lib/product-showcase";
 /**
  * Catalogue Z'man — source unique : le CRM (collection « zman », produits actifs, triés par ordre).
@@ -105,7 +106,7 @@ async function dropBroken(rows) {
 async function fromDb(collection) {
   if (!crmReady) throw new Error("Catalogue : PUBLIC_CRM_URL et PUBLIC_CRM_TENANT sont requis (aucune donnée produit locale).");
   const rows = await fetchRows(crmUrl("/products?collection=" + collection));
-  const out = (await dropBroken(rows)).filter((r) => r.images?.length).map(toModel);
+  const out = (await dropBroken(rows)).filter((r) => r.images?.length).map(row => toModel(optimizeMedia(row)));
   if (!out.length) throw new Error("Catalogue : aucun produit actif avec photo dans la collection « " + collection + " ».");
   return out;
 }

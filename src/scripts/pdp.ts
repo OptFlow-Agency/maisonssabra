@@ -105,6 +105,7 @@ function init(root: HTMLElement) {
     el.width = 1000; el.height = 988;
     el.decoding = "async";
     if (i > 0) el.loading = "lazy";
+    el.srcset = `${pic.w480} 480w, ${pic.w800} 800w`;
     el.sizes = "(min-width: 60rem) 48vw, 100vw";
     el.className = "aspect-[1000/988] w-full object-cover mix-blend-multiply transition-transform duration-500 ease-(--ease-out)";
     return el;

@@ -34,7 +34,7 @@ const detail = details[0];
     <ul class="m-0 grid list-none gap-2 p-0 lg:min-h-[46rem] lg:grid-cols-12 lg:grid-rows-2 lg:gap-3" aria-label="L’atelier et le savoir-faire en images">
       <li class="flex min-w-0 flex-col overflow-hidden rounded-none bg-white shadow-none transition-shadow duration-300 can-hover:hover:shadow-[0_20px_50px_-30px_rgba(60,20,30,0.35)] lg:col-span-7 lg:row-span-2">
         <div class="relative aspect-[1376/768] w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
-          <img class="absolute inset-0 size-full object-cover object-center" src={lead.src} width={lead.w} height={lead.h} alt={lead.alt} loading="lazy" decoding="async" sizes="(min-width: 64rem) 55vw, 100vw" />
+          <img class="absolute inset-0 size-full object-cover object-center" src={lead.src} srcset={lead.srcset} width={lead.w} height={lead.h} alt={lead.alt} loading="lazy" decoding="async" sizes="(min-width: 64rem) 55vw, 100vw" />
           <span class="absolute top-4 left-4 inline-flex min-h-8 items-center rounded-full bg-ivory/92 px-4 text-xs font-semibold tracking-[0.12em] text-burgundy uppercase backdrop-blur-sm">L’atelier</span>
         </div>
         <div class="grid gap-3 p-6 sm:p-9">

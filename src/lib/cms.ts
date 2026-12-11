@@ -1,3 +1,5 @@
+import { optimizeMedia } from "./media";
+
 // Typed client for the Maison Sabra CMS store API (made-design-crm: src/endpoints/store).
 // Runs on the server (pages) and in the browser (cart, product page, checkout). Only public, read-mostly endpoints
 // are used: no credentials exist on the storefront. The CMS stays authoritative for prices, stock and discounts.
@@ -103,7 +105,7 @@ async function request<T>(path: string, init?: RequestInit & { timeout?: number 
   const res = await fetch(endpoint(path), { ...init, signal: AbortSignal.timeout(init?.timeout ?? 4000) });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new CmsError((body as { error?: string } | null)?.error ?? "server_error", res.status);
-  return body as T;
+  return optimizeMedia(body) as T;
 }
 
 /** Short in-memory memo: collapses the several identical reads one page render (or one browser page) makes. */

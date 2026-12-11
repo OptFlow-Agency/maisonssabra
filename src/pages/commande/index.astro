@@ -342,7 +342,7 @@ const tick = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
     busy(true);
     try {
       const notes = (form.elements.namedItem("notes") as HTMLTextAreaElement).value.trim();
-      const { order_number } = await placeOrder({
+      const { order_number, total, discount } = await placeOrder({
         firstName: input("full_name").value.trim().split(/\s+/)[0] ?? "",
         lastName: input("full_name").value.trim().split(/\s+/).slice(1).join(" "),
         phone: normalizePhone(input("phone").value.trim()),
@@ -355,6 +355,15 @@ const tick = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
       });
       // Success only once the CMS has saved the order and returned its number.
       try { sessionStorage.removeItem(DRAFT); } catch {}
+      try {
+        sessionStorage.setItem("ms-order-confirmation", JSON.stringify({
+          number: order_number,
+          firstName: input("full_name").value.trim().split(/\s+/)[0],
+          lines: getLines().map(({ name, img, variant, qty }) => ({ name, img, variant, qty })),
+          subtotal: subtotal(), total, discount,
+          shipping: Math.max(0, Math.round((total - subtotal() + discount) * 100) / 100),
+        }));
+      } catch { /* Confirmation still works when browser storage is unavailable. */ }
       clearCart();
       location.assign(`/commande/merci?n=${encodeURIComponent(order_number)}`);
       return;

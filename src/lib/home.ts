@@ -11,7 +11,7 @@ type Link = { label: string; href: string };
 
 export const pic = (m: CmsMedia | null | undefined, fallbackAlt = ""): Pic | null => {
   if (!m?.url) return null;
-  const set = [m.sizes[480] && `${m.sizes[480]} 480w`, m.sizes[800] && `${m.sizes[800]} 800w`, m.width && `${m.url} ${m.width}w`].filter(Boolean).join(", ");
+  const set = [m.sizes[480] && `${m.sizes[480]} 480w`, m.sizes[800] && `${m.sizes[800]} 800w`].filter(Boolean).join(", ");
   return { src: m.sizes[800] ?? m.url, srcset: set || undefined, alt: m.alt || fallbackAlt, w: m.width ?? undefined, h: m.height ?? undefined };
 };
 

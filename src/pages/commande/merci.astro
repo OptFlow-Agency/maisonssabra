@@ -1,23 +1,82 @@
 ---
-export const prerender = false; // layout reads CMS settings
-import Page from "../../layouts/Page.astro";
+export const prerender = false;
+import "../../styles/thanks.css";
+import { loadStoreConfig } from "../../lib/store";
+import { config as C } from "../../zman-lp/data/config.js";
+const config = await loadStoreConfig();
+const help = `https://wa.me/${(config.whatsapp || C.contact.whatsappNumber).replace(/\D/g, "")}?text=${encodeURIComponent("Bonjour Maison Sabra, j’ai une question sur ma commande.")}`;
 ---
-<Page title="Commande enregistrée | Maison Sabra" description="Votre commande Maison Sabra a bien été enregistrée." noindex bare>
-  <section class="bg-cream-soft py-20 min-[48rem]:py-32" aria-labelledby="thanks-title">
-    <div class="mx-auto grid max-w-[40rem] justify-items-start gap-6 px-(--gutter)">
-      <svg class="text-gold" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>
-      <h1 id="thanks-title" class="text-step-3">Merci pour votre commande</h1>
-      <p class="m-0 text-step-1 text-ink" data-number-line hidden>Votre commande n° <strong class="font-semibold text-burgundy tabular-nums" data-number></strong> est enregistrée.</p>
-      <p class="m-0 max-w-[52ch] text-ink-soft">Conservez ce numéro pour tout échange avec Maison Sabra.</p>
-      <a class="btn mt-2" href="/boutique">Continuer mes achats</a>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Commande enregistrée | Maison Sabra</title>
+<meta name="description" content="Votre commande Maison Sabra a bien été enregistrée." />
+<meta name="theme-color" content="#6e1e3a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="/assets/logo-ms.webp" type="image/webp" />
+</head>
+<body>
+<section class="view" id="view-thanks" aria-labelledby="ty-title">
+    <div class="sim-banner" id="ty-sim" hidden role="note">MODE DÉMONSTRATION — cette commande n’a pas été enregistrée (aucun serveur connecté).</div>
+    <header class="view-head"><img src="/assets/logo-ms.webp" width="32" height="32" alt=""><span class="brand-word">Maison Sabra</span></header>
+    <div class="view-wrap ty">
+      <div class="ty-check" aria-hidden="true">✓</div>
+      <p class="eyebrow center" id="ty-eyebrow">Commande reçue</p>
+      <h1 id="ty-title" tabindex="-1" class="center">Merci, votre commande est bien reçue.</h1>
+      <p class="ty-lede center" id="ty-lede">Notre équipe vous appellera <strong>dans les plus brefs délais</strong> pour confirmer votre commande. Pensez à garder votre téléphone à portée de main.</p>
+
+      <div class="summary ty-summary">
+        <p class="summary-title" id="ty-ref">Récapitulatif</p>
+        <ul class="summary-items" id="ty-items"></ul>
+        <dl class="totals" id="ty-totals"></dl>
+      </div>
+
+      <h2 class="ty-h2">Comment se passe la livraison ?</h2>
+      <ol class="ty-steps" id="ty-steps">
+<li><div><b>Nous vous appelons pour confirmer</b><span>Un membre de l’équipe Maison Sabra vous contacte pour valider votre commande, vos coloris et votre adresse de livraison.</span></div></li>
+<li><div><b>Préparation et expédition</b><span>{config.deliveryDelay ? `Votre commande est préparée puis expédiée. Délai de livraison : ${config.deliveryDelay}.` : <>Une fois la commande confirmée, elle est préparée et expédiée par Maison Sabra, selon la <a href={config.deliveryPolicyUrl || C.links.delivery} target="_blank" rel="noopener">politique de livraison</a>.</>}</span></div></li>
+<li><div><b>Livraison partout au Maroc</b><span id="ty-shipping-step">Les frais de livraison, qui dépendent de votre ville, vous sont confirmés lors de l’appel.</span></div></li>
+<li><div><b>Vous payez à la réception</b><span>Le règlement se fait en espèces, à la livraison. Aucun paiement en ligne n’est demandé.</span></div></li>
+</ol>
+      <p class="small center muted" id="ty-help">Une question ? <a href={help} rel="noopener">WhatsApp</a> · <a href={`tel:${C.contact.phoneTel}`}>{C.contact.phoneDisplay}</a>. Un souci à la réception ? Voir la <a href={config.returnsPolicyUrl || C.links.returns} target="_blank" rel="noopener">politique de retours</a>.</p>
+      <p class="center"><a class="btn btn-ghost" id="ty-back" href="/boutique">RETOUR À LA BOUTIQUE</a></p>
     </div>
   </section>
-</Page>
 
 <script>
+  import { fmtMad } from "../../lib/offer";
+  const $ = (id: string) => document.getElementById(id)!;
   const n = new URLSearchParams(location.search).get("n");
-  if (n && /^\d{1,10}$/.test(n)) {
-    document.querySelector<HTMLElement>("[data-number]")!.textContent = `MS-${n}`;
-    document.querySelector<HTMLElement>("[data-number-line]")!.hidden = false;
-  }
+  if (n && /^\d{1,10}$/.test(n)) $("ty-ref").textContent = `Votre commande · Réf. MS-${n}`;
+  $("ty-items").hidden = true;
+  $("ty-totals").hidden = true;
+  try {
+    const s = JSON.parse(sessionStorage.getItem("ms-order-confirmation") || "null");
+    if (s && String(s.number) === n && Array.isArray(s.lines)) {
+      $("ty-title").textContent = `Merci${s.firstName ? " " + s.firstName : ""}, votre commande est bien reçue.`;
+      const make = (tag: string, cls: string, text = "") => {
+        const e = document.createElement(tag); e.className = cls; e.textContent = text; return e;
+      };
+      $("ty-items").replaceChildren(...s.lines.map((l: {img: string; name: string; variant?: string; qty: number}, i: number) => {
+        const li = make("li", "s-item");
+        const img = document.createElement("img"); img.src = l.img; img.alt = ""; img.width = 52; img.height = 52;
+        const text = make("span", "s-txt");
+        text.append(make("span", "s-bag", s.lines.length > 1 ? `Sac ${i + 1}` : "Votre sac"), make("span", "s-name", `${l.name}${l.variant ? " · " + l.variant : ""}${l.qty > 1 ? " × " + l.qty : ""}`));
+        li.append(img, text); return li;
+      }));
+      const rows = [];
+      if (s.discount > 0) rows.push(["Sous-total", fmtMad(s.subtotal), ""], ["Réduction", "−" + fmtMad(s.discount), "t-disc"]);
+      rows.push(["Livraison", s.shipping === 0 ? "0 MAD (offerte)" : s.shipping == null ? "Selon la ville — à confirmer" : fmtMad(s.shipping), ""], ["Total à payer", fmtMad(s.total), "t-total"], ["Paiement", "À la livraison (espèces)", ""]);
+      $("ty-totals").replaceChildren(...rows.map(([label, value, cls]) => { const row = make("div", cls); row.append(make("dt", "", label), make("dd", "", value)); return row; }));
+      $("ty-items").hidden = false; $("ty-totals").hidden = false;
+      if (s.shipping === 0) $("ty-shipping-step").textContent = "La livraison est offerte. Le livreur vous contacte pour convenir de la remise du colis.";
+    }
+  } catch { /* A direct visit or unavailable storage still shows the confirmation and delivery steps. */ }
 </script>
+</body>
+</html>

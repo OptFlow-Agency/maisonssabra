@@ -87,7 +87,7 @@ export const registerSizes = (src: string | undefined | null, sizes: Sizes | und
 };
 export const variant = (src: string, w: 480 | 800) =>
   sized.get(src)?.[w] ?? (sized.has(src) || /^https?:/.test(src) ? src : src.replace(/\.webp$/, `-${w}.webp`));
-export const srcset = (src: string) => `${variant(src, 480)} 480w, ${variant(src, 800)} 800w, ${src} 1000w`;
+export const srcset = (src: string) => `${variant(src, 480)} 480w, ${variant(src, 800)} 800w`;
 
 /** Neutral ground behind product photos (gallery, variants, cart). No colour-matched tints: the bag's own colours carry the image. */
 export const tone = (_p?: Pick<Product, "slug" | "name">) => "#f4f2ef";
