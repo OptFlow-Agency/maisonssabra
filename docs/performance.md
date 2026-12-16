@@ -35,3 +35,9 @@ Edit `lighthouserc.cjs` to change the budgets or replace a discontinued product.
 The workflow runs when Vercel reports a successful Preview deployment with a public `.vercel.app` URL. This lets it test the pull request's deployed changes. It depends on Vercel's GitHub integration posting deployment statuses. Protected previews require a public test deployment. The manual **Storefront performance** workflow tests production.
 
 The job summary shows median values. Download the **lighthouse-mobile** artifact within 14 days for individual reports, including failed budgets. Local reports stay in ignored folders.
+
+## Store API timing
+
+Run `npm run perf:api` to check ten public CRM reads twice each. By default this tests Maison Sabra on the deployed CRM. For another deployment, set `PERF_CRM_URL` to its origin and optionally set `PERF_TENANT` to its store slug. Only GET requests are made.
+
+The table shows the observed Vercel cache state, elapsed time including the response body, and decoded bytes. The first request can already be cached. The command fails on HTTP or JSON errors, an empty catalog, repeat cache hits above 300 ms, or other requests above 1,500 ms. These are initial budgets for local testing. Compare results from the same location.

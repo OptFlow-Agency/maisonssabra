@@ -29,6 +29,7 @@ export function fromCms(r: CmsProduct): Product | null {
     gallery: imgs.map((i) => i.url),
     alt: r.alt || r.name,
     isNew: r.is_new,
+    featured: r.featured,
     collection: (r.collection ?? "bladi") as Collection,
     description: r.description || undefined,
     shortDescription: r.short_description ?? undefined,
@@ -44,14 +45,19 @@ export function fromCms(r: CmsProduct): Product | null {
 }
 
 /** Active products in the CMS's order. Falls back to the bundled catalogue only when the CMS is unreachable. */
-export async function getCatalog(): Promise<Product[]> {
-  if (!cmsEnabled) return fallback;
+export async function getCatalogSnapshot(): Promise<{ products: Product[]; rows?: CmsProduct[] }> {
+  if (!cmsEnabled) return { products: fallback };
   try {
-    return (await fetchProducts()).map(fromCms).filter((p): p is Product => !!p);
+    const rows = await fetchProducts();
+    return { rows, products: rows.map(fromCms).filter((p): p is Product => !!p) };
   } catch (e) {
     console.error("catalog: CMS unreachable, falling back to bundled products", e);
-    return fallback;
+    return { products: fallback };
   }
+}
+
+export async function getCatalog(): Promise<Product[]> {
+  return (await getCatalogSnapshot()).products;
 }
 
 /** Product pages are rendered per request; let a CDN keep them for a minute so CMS edits are live almost at once. */

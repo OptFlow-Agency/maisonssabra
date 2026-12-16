@@ -26,6 +26,7 @@ export type Product = {
   img2?: string;
   alt: string;
   isNew?: boolean;
+  featured?: boolean;
   collection: Collection;
   description?: string;
   /** Units left, only present when the CMS reports stock as low. Absent: nothing is claimed about availability. */

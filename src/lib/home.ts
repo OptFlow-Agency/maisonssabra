@@ -3,8 +3,7 @@
 // and imagery, so the page is never blank and a section the CMS doesn't mention is never invented.
 import { collections as staticCollections, type CollectionCard } from "../data/collections";
 import type { Product } from "../data/products";
-import { fromCms } from "./catalog";
-import { cmsEnabled, fetchCollections, fetchContent, fetchProducts, fetchStories, type CmsMedia, type CmsSection } from "./cms";
+import { cmsEnabled, fetchCollections, fetchContent, fetchStories, type CmsMedia, type CmsSection } from "./cms";
 
 export type Pic = { src: string; srcset?: string; alt: string; w?: number; h?: number };
 type Link = { label: string; href: string };
@@ -35,13 +34,14 @@ export type Home = {
   text: { heading: string | null; paragraphs: string[] } | null;
 };
 
-export async function loadHome(productsPromise: Promise<Product[]>): Promise<Home> {
-  const [catalog, sections, cols, stories, featuredRaw] = await Promise.all([
+export const homeSections = () => quiet(() => fetchContent("home"), [] as CmsSection[]);
+
+export async function loadHome(productsPromise: Promise<Product[]>, content: Promise<CmsSection[]>): Promise<Home> {
+  const [catalog, sections, cols, stories] = await Promise.all([
     productsPromise,
-    quiet(() => fetchContent("home"), [] as CmsSection[]),
+    content,
     quiet(() => fetchCollections(), []),
     quiet(() => fetchStories("craftsmanship"), []),
-    quiet(() => fetchProducts("?featured=1"), []),
   ]);
   // "global" sections come back too; the homepage only uses its own.
   const home = sections.filter((s) => s.placement === "home");
@@ -75,7 +75,7 @@ export async function loadHome(productsPromise: Promise<Product[]>): Promise<Hom
   const f = first("featured-products");
   const bySlug = new Map(catalog.map((p) => [p.slug, p]));
   const picked = (f?.products ?? []).map((s) => bySlug.get(s)).filter((p): p is Product => !!p);
-  const flaggedProducts = featuredRaw.map(fromCms).filter((p): p is Product => !!p);
+  const flaggedProducts = catalog.filter((p) => p.featured);
   // Sold-out pieces never headline the homepage.
   const products = (picked.length ? picked : flaggedProducts.length ? flaggedProducts : catalog).filter((p) => p.purchasable !== false).slice(0, 8);
 

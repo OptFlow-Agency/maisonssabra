@@ -67,3 +67,23 @@ export async function checkPromo(code, ids, signal) {
   var r = await res.json();
   return r && r.percent > 0 ? { percent: Number(r.percent), discount: Number(r.discount) || 0 } : null;
 }
+
+// Preserve independent results and support deployments still serving the single-code API.
+export async function checkPromos(offers, signal) {
+  const single = ({ code, ids }) => checkPromo(code, ids, signal).catch(() => "err");
+  if (offers.length < 2) return Promise.all(offers.map(single));
+  if (offers.length > 8) {
+    const results = [];
+    for (let i = 0; i < offers.length; i += 8) {
+      results.push(...await checkPromos(offers.slice(i, i + 8), signal));
+    }
+    return results;
+  }
+  const checks = offers.map(({ code, ids }) => ({ code, items: toItems(ids) }));
+  const response = await crmPost("/promo", { checks }, signal);
+  if (response.status === 400 && await crmErrorCode(response) === "invalid_items") return Promise.all(offers.map(single));
+  if (!response.ok) throw new Error(String(response.status));
+  const results = await response.json();
+  if (!Array.isArray(results) || results.length !== offers.length) throw new Error("Invalid promo response");
+  return results.map(result => result?.error ? "err" : result);
+}

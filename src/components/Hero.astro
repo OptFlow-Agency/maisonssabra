@@ -10,8 +10,8 @@ const slides = [
     line1: "L’héritage marocain",
     line2: "porté avec élégance.",
     lead: "Des créations artisanales inspirées du patrimoine marocain, façonnées à la main dans nos ateliers.",
-    img: "/img/hero/model.webp", img640: "/img/hero/model-640.webp", w: 1024, h: 1535,
-    alt: "Une femme en caftan bordeaux brodé d’or porte un sac Z’man en velours multicolore à chaîne dorée",
+    img: "/img/hero/model.webp", img640: "/img/hero/model-640.webp", w: 895, h: 1120,
+    alt: "Une femme en caftan bordeaux brodé d’or porte un sac beige brodé de motifs dorés à chaîne dorée",
     cls: "h-[88%] bottom-0",
   },
   {
@@ -21,8 +21,8 @@ const slides = [
     line1: "L’artisanat marocain",
     line2: "pour la femme d’aujourd’hui.",
     lead: "Du bureau aux soirées en ville, nos sacs accompagnent vos journées avec l’allure d’une pièce faite main.",
-    img: "/img/hero/model-modern.webp", img640: "/img/hero/model-modern-640.webp", w: 1024, h: 1536,
-    alt: "Une femme en tailleur noir marche en ville, un sac en cuir camel orné de tissu berbère à la main",
+    img: "/img/hero/model-modern.webp", img640: "/img/hero/model-modern-640.webp", w: 864, h: 1152,
+    alt: "Une femme en tailleur noir marche en ville, un sac en cuir marron orné de motifs géométriques multicolores à la main",
     // Full-length photo: scaled up and dropped below the frame so she is cropped under the bag, framed like the caftan scene.
     cls: "h-[100%] -bottom-[14%]",
   },
@@ -91,20 +91,11 @@ const slides = [
         ))}
       </div>
 
-      <div class="hero-in mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+      <div class="hero-in mt-8 flex">
         <a class="group inline-flex min-h-12 items-center gap-3 bg-burgundy px-7 text-[.6875rem] font-semibold tracking-[.2em] text-cream-soft uppercase no-underline transition-colors duration-300 ease-(--ease-out) hover:bg-burgundy-deep motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-burgundy focus-visible:outline-offset-4" href="/boutique">
           Découvrir nos collections
           <span class="transition-transform duration-300 ease-(--ease-out) group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true">→</span>
         </a>
-        <!-- Scene controls: label + progress line; the active one fills while it is shown. -->
-        <div class="flex items-center gap-5" role="group" aria-label="Choisir l’ambiance">
-          {slides.map((s, i) => (
-            <button type="button" class="group/d grid min-h-11 cursor-pointer content-center gap-1.5 border-0 bg-transparent p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy" aria-pressed={i === 0 ? "true" : "false"} data-goto={i}>
-              <span class="text-[.625rem] font-semibold tracking-[.16em] text-ink-soft uppercase tabular-nums group-aria-pressed/d:text-burgundy">0{i + 1} · {s.label}</span>
-              <span class="block h-px w-16 overflow-hidden bg-gold/35"><span class="block h-full w-full origin-left scale-x-0 bg-burgundy" data-progress></span></span>
-            </button>
-          ))}
-        </div>
       </div>
 
       <!-- The three collections of the maison. -->
@@ -138,11 +129,10 @@ const slides = [
   if (hero) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* ---------- Scenes: cross-fade on a timer, or on demand ---------- */
+    /* ---------- Scenes: cross-fade on a timer ---------- */
     const DWELL = 5000; // ms per scene
     const slides = [...hero.querySelectorAll<HTMLElement>("[data-slide]")];
     const imgs = [...hero.querySelectorAll<HTMLImageElement>("[data-slide-img]")];
-    const dots = [...hero.querySelectorAll<HTMLButtonElement>("[data-goto]")];
     let cur = 0, start = performance.now(), elapsed = 0, paused = false, visible = true;
 
     const load = (img: HTMLImageElement) => {
@@ -175,7 +165,6 @@ const slides = [
       hero.dataset.active = String(cur);
       slides.forEach((s, k) => { const on = k === cur; s.toggleAttribute("inert", !on); on ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true"); });
       imgs.forEach((im, k) => { const on = k === cur; on ? im.removeAttribute("aria-hidden") : im.setAttribute("aria-hidden", "true"); });
-      dots.forEach((d, k) => d.setAttribute("aria-pressed", String(k === cur)));
       elapsed = 0; start = performance.now();
     };
     const sync = () => {
@@ -187,11 +176,9 @@ const slides = [
     };
     const frame = (now: number) => {
       const t = paused ? elapsed : elapsed + (now - start);
-      dots.forEach((d, k) => { const bar = d.querySelector<HTMLElement>("[data-progress]")!; bar.style.transform = `scaleX(${k === cur ? Math.min(1, t / DWELL) : 0})`; });
       if (!paused && pending === undefined && t >= DWELL) show(cur + 1);
       requestAnimationFrame(frame);
     };
-    dots.forEach((d) => d.addEventListener("click", () => { show(Number(d.dataset.goto)); sync(); }));
     document.addEventListener("visibilitychange", sync);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(hero);
     sync();

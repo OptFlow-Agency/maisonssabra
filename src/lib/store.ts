@@ -1,7 +1,7 @@
 // Store-wide, CMS-managed settings the whole storefront shares: shipping threshold, announcement, trust messages.
 // The server reads them once per page and embeds them (<script id="store-config">), so the cart and checkout
 // never flash a stale value; the browser falls back to fetching them if that block is missing.
-import { cmsEnabled, fetchContent, fetchSettings } from "./cms";
+import { cmsEnabled, fetchContent, fetchSettings, type CmsSection } from "./cms";
 
 export type StoreConfig = {
   /** Subtotal after discounts from which delivery is free. null: the CMS has no free-delivery policy. */
@@ -35,12 +35,12 @@ export const freeShippingText = (c: Pick<StoreConfig, "freeFrom">) => (c.freeFro
 
 const url = (v: string | null | undefined) => (v && /^https?:\/\//.test(v) ? v : null);
 
-export async function loadStoreConfig(): Promise<StoreConfig> {
+export async function loadStoreConfig(sections?: Promise<CmsSection[]>): Promise<StoreConfig> {
   if (!cmsEnabled) return emptyConfig;
-  const [settings, content] = await Promise.allSettled([fetchSettings(), fetchContent("global")]);
+  const [settings, content] = await Promise.allSettled([fetchSettings(), sections ?? fetchContent("global")]);
   const s = settings.status === "fulfilled" ? settings.value : null;
   if (!s) return emptyConfig;
-  const bar = content.status === "fulfilled" ? content.value.find((c) => c.type === "announcement") : undefined;
+  const bar = content.status === "fulfilled" ? content.value.find((c) => c.placement === "global" && c.type === "announcement") : undefined;
   return {
     freeFrom: s.shipping.free_from,
     shippingCost: s.shipping.default_cost ?? 0,

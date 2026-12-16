@@ -79,34 +79,19 @@ async function fetchRows(url) {
   throw last;
 }
 
-// Écarte les photos qui ne s'affichent pas (fichier absent en stockage : 4xx, ou erreur serveur 5xx, ou réponse qui n'est pas une image).
-// Un 5xx est retenté une fois ; une erreur réseau garde l'image (on ne retire que ce qui est prouvé cassé).
-async function exists(url, retry = true) {
-  try {
-    // GET (certaines routes média refusent HEAD), limité au premier octet : on vérifie la photo sans la télécharger.
-    const res = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: AbortSignal.timeout(8000) });
-    res.body?.cancel().catch(() => {});
-    if (res.ok) return (res.headers.get("content-type") || "").startsWith("image/");
-    if (res.status >= 500 && retry) return exists(url, false);
-    return false;
-  } catch {
-    return true;
-  }
-}
-
-async function dropBroken(rows) {
-  return Promise.all(
-    rows.map(async (r) => {
-      const ok = await Promise.all((r.images || []).map((im) => exists(im.sizes?.[800] || im.url)));
-      return { ...r, images: (r.images || []).filter((_, i) => ok[i]) };
-    })
-  );
+// The storefront catalog has already passed through optimizeMedia.
+export function collectionModels(rows, collection) {
+  return rows
+    .filter(row => row.collection === collection || row.collections?.includes(collection))
+    .map(row => ({ ...row, images: (row.images || []).filter(image => image?.url) }))
+    .filter(row => row.images.length)
+    .map(toModel);
 }
 
 async function fromDb(collection) {
   if (!crmReady) throw new Error("Catalogue : PUBLIC_CRM_URL et PUBLIC_CRM_TENANT sont requis (aucune donnée produit locale).");
   const rows = await fetchRows(crmUrl("/products?collection=" + collection));
-  const out = (await dropBroken(rows)).filter((r) => r.images?.length).map(row => toModel(optimizeMedia(row)));
+  const out = collectionModels(optimizeMedia(rows), collection);
   if (!out.length) throw new Error("Catalogue : aucun produit actif avec photo dans la collection « " + collection + " ».");
   return out;
 }
@@ -142,5 +127,3 @@ export function loadCollection(collection) {
   cache.set(collection, entry);
   return entry.value;
 }
-
-export const products = await loadCollection("zman");

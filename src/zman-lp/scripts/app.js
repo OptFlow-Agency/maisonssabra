@@ -4,7 +4,7 @@ import { crmUrl } from "../../lib/crm";
 import { config as C } from "../data/config.js";
 import * as L from "../lib/logic.js";
 import { analytics as A } from "../lib/events.js";
-import { crmReady, placeOrder, checkPromo } from "../lib/crm.js";
+import { crmReady, placeOrder, checkPromos } from "../lib/crm.js";
 import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
 import { specsHtml, descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
@@ -41,8 +41,10 @@ import { renderShowcase } from "../../lib/product-showcase";
   var money = function (n) { return L.formatMAD(n, C.currency); };
   var byId = function (id) { return P.filter(function (p) { return p.id === id; })[0]; };
 
-  var DEF = (P.find(function (m) { return m.id === "rouge"; }) || P[0]).id;
-  var state = { modelId: DEF, offerId: "", bags: [DEF, null], slide: 0, checkoutStarted: false, submitting: false, clientOrderId: A.newId(), done: false };
+  // Price the requested model from the first render, including direct product links.
+  const requestedModel = new URLSearchParams(location.search).get("model");
+  const initialModelId = (byId(requestedModel) || byId($("#hero").dataset.model) || P[0]).id;
+  var state = { modelId: initialModelId, offerId: "", bags: [initialModelId, null], slide: 0, checkoutStarted: false, submitting: false, clientOrderId: A.newId(), done: false };
 
   /* ---------- 0. Valeurs issues de la config ---------- */
   function applyStatic() {
@@ -334,13 +336,31 @@ import { renderShowcase } from "../../lib/product-showcase";
   function offerAvailable(o) { return promoOf(o) !== null; }
   function offerPercent(o) { var r = promoOf(o); return r && r !== "err" ? r.percent : o.discountPercent; }
   function ensurePromos() {
-    OFFERS.forEach(function (o) {
-      if (!o.code || !crmReady) return;
-      var key = promoKey(o); if (key in promoCache) return;
-      promoCache[key] = undefined; var ctrl = new AbortController(), to = setTimeout(function () { ctrl.abort(); }, C.order.timeoutMs);
-      checkPromo(o.code, bagIds(o), ctrl.signal).then(function (r) { promoCache[key] = r; }, function () { promoCache[key] = "err"; })
-        .then(function () { clearTimeout(to); if (!OFFERS.some(function (x) { return promoKey(x) === key; })) return; promosChanged(); });
+    if (!crmReady) return;
+    const pending = [];
+    for (const offer of OFFERS) {
+      const key = promoKey(offer);
+      if (!offer.code || key in promoCache) continue;
+      promoCache[key] = undefined;
+      pending.push({ key, code: offer.code, ids: bagIds(offer) });
+    }
+    if (!pending.length) return;
+    priceOffers(pending, promoCache).then(() => {
+      if (OFFERS.some(o => pending.some(p => p.key === promoKey(o)))) promosChanged();
     });
+  }
+  async function priceOffers(pending, cache) {
+    if (!pending.length) return;
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), C.order.timeoutMs);
+    try {
+      const results = await checkPromos(pending, ctrl.signal);
+      pending.forEach(({ key }, i) => { cache[key] = results[i]; });
+    } catch {
+      pending.forEach(({ key }) => { cache[key] = "err"; });
+    } finally {
+      clearTimeout(timeout);
+    }
   }
   /** Un résultat serveur est arrivé : offre masquée si le code est refusé, textes et totaux recalculés. */
   function promosChanged() {
@@ -679,11 +699,10 @@ import { renderShowcase } from "../../lib/product-showcase";
   function upChoices(firstId) { return L.upsellChoices(allIds(), firstId); }
   function upMissing(firstId) { return L.upsellChoices(allIds(), firstId).some(function (id) { return !((firstId + "," + id) in upCache); }); }
   function loadUpPromos(firstId) {
-    return Promise.all(L.upsellChoices(allIds(), firstId).map(function (id) {
-      var key = firstId + "," + id; if (key in upCache) return;
-      var ctrl = new AbortController(), to = setTimeout(function () { ctrl.abort(); }, C.order.timeoutMs);
-      return checkPromo(U.code, [id], ctrl.signal).then(function (r) { upCache[key] = r; }, function () { upCache[key] = "err"; }).then(function () { clearTimeout(to); });
-    }));
+    const pending = upChoices(firstId)
+      .map(id => ({ key: firstId + "," + id, code: U.code, ids: [id] }))
+      .filter(({ key }) => !(key in upCache));
+    return priceOffers(pending, upCache);
   }
   function upTotals(firstId, secondId) {
     var f = byId(firstId), sc = byId(secondId), ship = C.shipping.cost, r = upPromo(firstId, secondId);
@@ -962,11 +981,9 @@ import { renderShowcase } from "../../lib/product-showcase";
   function safe(fn) { try { fn(); } catch (e) { if (window.console) console.error("[zman] init", fn.name, e); } }
   function init() {
     [applyStatic, initSwatches, initOffer, initGallery, initForm, initSticky, initReels, initMoments, initViews].forEach(safe);
-    var q = new URLSearchParams(location.search).get("model");
-    var start = q && byId(q) ? q : (byId($("#hero").dataset.model) || P[0]).id;
     state.modelId = ""; // force rendu initial
     A.init(); A.track("PageView"); // le Pixel doit être chargé AVANT tout événement
-    setModel(start);
+    setModel(initialModelId);
     function closeCheckout() {
       if (state.submitting) return;
       history.replaceState(null, "", hashFor("main"));
@@ -992,7 +1009,7 @@ import { renderShowcase } from "../../lib/product-showcase";
       clearTimeout(btn._t);
       btn._t = setTimeout(() => { btn.textContent = label; }, 1800);
     });
-    A.track("ViewContent", content(byId(start), 1)); // chaque visiteur qui arrive sur la page = ViewContent (une seule fois)
+    A.track("ViewContent", content(byId(initialModelId), 1)); // chaque visiteur qui arrive sur la page = ViewContent (une seule fois)
   }
   /* ---------- Avis : formulaire « Donnez votre avis » (POST /reviews, en attente de validation dans le CMS) ---------- */
   function initReviewForm() {

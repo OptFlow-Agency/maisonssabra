@@ -1,6 +1,7 @@
 ---
 import { config as C } from "../data/config.js";
-import { products as P } from "../data/products.js";
+import { loadCollection } from "../data/products.js";
+const P = await loadCollection("zman");
 import { money, shipLong, shipShort, shipMicro, waHref, cities } from "../lib/copy.js";
 ---
 <section class="colors" id="colors" aria-labelledby="h-colors">

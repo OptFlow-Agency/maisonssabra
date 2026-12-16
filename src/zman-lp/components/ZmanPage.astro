@@ -9,13 +9,13 @@ import StickyCta from "./StickyCta.astro";
 import UpsellView from "./UpsellView.astro";
 import ThanksView from "./ThanksView.astro";
 import { shipLong } from "../lib/copy.js";
-import { loadCollection } from "../data/products.js";
+import { loadCollection, type collectionModels } from "../data/products.js";
 import { loadBundles } from "../../lib/offer";
 import { variant } from "../../data/products";
 import type { Product } from "../../data/products";
-interface Props { modelId?: string; catalog?: Product[]; collection?: string }
+interface Props { collectionProducts?: ReturnType<typeof collectionModels>; modelId?: string; catalog?: Product[]; collection?: string }
 const { modelId, catalog, collection = "zman" } = Astro.props;
-const products = await loadCollection(collection);
+const products = Astro.props.collectionProducts ?? await loadCollection(collection);
 const bladi = collection === "bladi";
 const brand = bladi ? "Bladi" : "Z’man";
 const models = catalog ? products.flatMap(model => {
@@ -92,7 +92,7 @@ const crmOffers = await loadBundles();
   </main>
 
   <SiteFooter />
-  <StickyCta />
+  <StickyCta price={initial.price} />
   <dialog id="view-checkout" data-lenis-prevent class="checkout-step" aria-labelledby="h-order">
     <button type="button" id="close-checkout" aria-label="Fermer la commande">Fermer ×</button>
     <OrderForm />

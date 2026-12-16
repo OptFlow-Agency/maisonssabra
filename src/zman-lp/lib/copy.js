@@ -1,5 +1,4 @@
 import { config as C } from "../data/config.js";
-import { products as P } from "../data/products.js";
 import { computeOrder, formatMAD } from "./logic.js";
 
 export const money = (n) => formatMAD(n, C.currency);
@@ -15,7 +14,7 @@ export const waHref = (msg) => "https://wa.me/" + C.contact.whatsappNumber + (ms
 export const cities = ["Casablanca","Rabat","Marrakech","Fès","Tanger","Agadir","Meknès","Oujda","Kénitra","Tétouan","Salé","Témara","Mohammedia","El Jadida","Béni Mellal","Nador","Settat","Safi","Essaouira","Laâyoune","Dakhla","Errachidia","Khouribga","Larache","Ouarzazate","Taza","Al Hoceïma"];
 
 /** JSON-LD Product/Offer (sans note, stock ni livraison inventés). */
-export function productJsonLd(origin, list = P) {
+export function productJsonLd(origin, list) {
   const abs = (src) => (/^https?:/.test(src) ? src : new URL(src, origin).href);
   return {
     "@context": "https://schema.org",

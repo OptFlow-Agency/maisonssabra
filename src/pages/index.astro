@@ -13,13 +13,14 @@ import Instagram from "../components/Instagram.astro";
 import { itemListLd, organizationLd, websiteLd } from "../data/seo";
 import { getCatalog, cacheShort } from "../lib/catalog";
 import { loadStoreConfig } from "../lib/store";
-import { loadHome } from "../lib/home";
+import { homeSections, loadHome } from "../lib/home";
 
 export const prerender = false;
 const products = getCatalog();
+const sections = homeSections();
 cacheShort(Astro.response);
 // Everything below the hero comes from the CMS where it has content, with approved defaults otherwise (see lib/home.ts).
-const [home, config] = await Promise.all([loadHome(products), loadStoreConfig()]);
+const [home, config] = await Promise.all([loadHome(products, sections), loadStoreConfig(sections)]);
 const featured = home.featured.products;
 ---
 
