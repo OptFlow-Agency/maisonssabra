@@ -12,17 +12,19 @@ import ContactCta from "../components/ContactCta.astro";
 import Instagram from "../components/Instagram.astro";
 import { itemListLd, organizationLd, websiteLd } from "../data/seo";
 import { getCatalog, cacheShort } from "../lib/catalog";
+import { loadStoreConfig } from "../lib/store";
 import { loadHome } from "../lib/home";
 
 export const prerender = false;
-const products = await getCatalog();
+const products = getCatalog();
 cacheShort(Astro.response);
 // Everything below the hero comes from the CMS where it has content, with approved defaults otherwise (see lib/home.ts).
-const home = await loadHome(products);
+const [home, config] = await Promise.all([loadHome(products), loadStoreConfig()]);
 const featured = home.featured.products;
 ---
 
 <Page
+  config={config}
   title="Maison Sabra | Sacs artisanaux marocains en cuir et velours"
   description="Sacs et pochettes artisanaux en velours, cuir et tissu berbère, inspirés du savoir-faire marocain. Découvrez les collections Z’man, Bladi et bientôt Atar."
   jsonLd={[
@@ -53,3 +55,20 @@ const featured = home.featured.products;
     --color-ivory: var(--color-card-beige);
   }
 </style>
+
+<script>
+  // preload="none" skips the video stream but browsers still fetch poster images.
+  const videos = document.querySelectorAll<HTMLVideoElement>("video[data-poster]");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLVideoElement)) continue;
+        target.poster = target.dataset.poster!;
+        observer.unobserve(target);
+      }
+    }, { rootMargin: "600px 0px" });
+    videos.forEach((video) => observer.observe(video));
+  } else {
+    videos.forEach((video) => { video.poster = video.dataset.poster!; });
+  }
+</script>

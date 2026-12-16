@@ -1,15 +1,16 @@
 ---
 import Page from "../layouts/Page.astro";
 import CollectionView from "../components/CollectionView.astro";
+import { loadStoreConfig } from "../lib/store";
 import { getCatalog, cacheShort } from "../lib/catalog";
 import { breadcrumbLd, itemListLd } from "../data/seo";
 export const prerender = false;
-const products = await getCatalog();
+const [products, config] = await Promise.all([getCatalog(), loadStoreConfig()]);
 cacheShort(Astro.response);
 const list = products.filter((p) => p.collection === "zman");
 const crumbs: [string, string][] = [["Accueil", "/"], ["Boutique", "/boutique"], ["Collection Z’man", "/collection-zman"]];
 ---
-<Page
+<Page config={config}
   title="Collection Z’man : sacs en velours brodé et dorures | Maison Sabra"
   description="Sacs Z’man en velours rehaussé de dorures et chaîne dorée : multicolore, vert, beige, rouge, violet royal. Inspirés du savoir-faire marocain."
   image="/maisonsabra/083A5723ms-blan-casser-_ms-1000x988.webp"

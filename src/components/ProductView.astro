@@ -12,7 +12,7 @@ import { whatsappLink } from "../data/site";
 import { fmtMad } from "../lib/offer";
 import { breadcrumbLd, productLd } from "../data/seo";
 import { loadStoreConfig, freeShippingText } from "../lib/store";
-import { cmsEnabled, fetchReviews, type CmsReviews } from "../lib/cms";
+import { cmsEnabled, fetchReviews } from "../lib/cms";
 
 interface Props { p: Product; products: Product[] }
 const { p, products } = Astro.props;
@@ -27,11 +27,12 @@ const longOf = (x: Product) => { const i = intro(x); const all = paras(x.descrip
 const metaSrc = p.shortDescription ?? p.description;
 const description = metaSrc ? `${metaSrc.slice(0, 155)}${metaSrc.length > 155 ? "…" : ""}` : `${p.alt}. Inspiré du savoir-faire marocain, ${colName} Maison Sabra. ${p.price} MAD.`;
 const crumbs: [string, string][] = [["Accueil", "/"], ["Boutique", "/boutique"], [colName, colPath], [p.name, `/produit/${p.slug}`]];
-const config = await loadStoreConfig();
+const [config, reviews] = await Promise.all([
+  loadStoreConfig(),
+  cmsEnabled ? fetchReviews(p.slug).catch(() => null) : null,
+]);
 const waText = (name: string, price: number, variantName?: string) => `Bonjour, je souhaite commander : ${name}${variantName ? ` (${variantName})` : ""} (${price} MAD).`;
 const wa = whatsappLink(waText(p.name, p.price), config.whatsapp);
-// Approved reviews only (the CMS filters them). None, or CMS unreachable: nothing about reviews is shown.
-const reviews: CmsReviews | null = cmsEnabled ? await fetchReviews(p.slug).catch(() => null) : null;
 const saving = (x: Product) => (x.was && x.was > x.price ? x.was - x.price : 0);
 const sellable = (x: Product) => x.purchasable !== false && !(x.variants?.length && x.variants.every((v) => !v.purchasable));
 
@@ -94,6 +95,7 @@ const chev = (d: string) => `<svg width="20" height="20" viewBox="0 0 24 24" fil
 const hasDetails = data.some((d) => d.long.length > 0 || d.specs.length > 0 || !!d.care || d.perks.length > 0);
 ---
 <Page
+  config={config}
   title={`${p.name} | Maison Sabra`}
   description={description}
   image={p.img}

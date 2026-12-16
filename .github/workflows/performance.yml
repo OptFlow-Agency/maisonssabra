@@ -1,0 +1,39 @@
+name: Storefront performance
+
+# Wait for Vercel to finish publishing the PR's preview before auditing its URL.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       startsWith(github.event.deployment.environment, 'Preview') &&
+       startsWith(github.event.deployment_status.environment_url, 'https://') &&
+       endsWith(github.event.deployment_status.environment_url, '.vercel.app'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PERF_URL: ${{ github.event.deployment_status.environment_url || 'https://maisonssabra.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Audit deployed storefront
+        run: npm run perf
+      - name: Save Lighthouse reports even when budgets fail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile
+          path: perf-reports/
+          retention-days: 14
+          if-no-files-found: warn

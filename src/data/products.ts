@@ -86,7 +86,9 @@ export const registerSizes = (src: string | undefined | null, sizes: Sizes | und
   if (src && sizes && (sizes[480] || sizes[800])) sized.set(src, sizes);
 };
 export const variant = (src: string, w: 480 | 800) =>
-  sized.get(src)?.[w] ?? (sized.has(src) || /^https?:/.test(src) ? src : src.replace(/\.webp$/, `-${w}.webp`));
+  sized.get(src)?.[w] ?? (sized.has(src) || /^https?:/.test(src) || (w === 800 && src.startsWith(`${m}/alt/`))
+    ? src
+    : src.replace(/\.webp$/, `-${w}.webp`));
 export const srcset = (src: string) => `${variant(src, 480)} 480w, ${variant(src, 800)} 800w`;
 
 /** Neutral ground behind product photos (gallery, variants, cart). No colour-matched tints: the bag's own colours carry the image. */

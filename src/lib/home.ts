@@ -35,8 +35,9 @@ export type Home = {
   text: { heading: string | null; paragraphs: string[] } | null;
 };
 
-export async function loadHome(catalog: Product[]): Promise<Home> {
-  const [sections, cols, stories, featuredRaw] = await Promise.all([
+export async function loadHome(productsPromise: Promise<Product[]>): Promise<Home> {
+  const [catalog, sections, cols, stories, featuredRaw] = await Promise.all([
+    productsPromise,
     quiet(() => fetchContent("home"), [] as CmsSection[]),
     quiet(() => fetchCollections(), []),
     quiet(() => fetchStories("craftsmanship"), []),

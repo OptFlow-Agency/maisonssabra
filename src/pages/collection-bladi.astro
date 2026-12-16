@@ -1,15 +1,16 @@
 ---
 import Page from "../layouts/Page.astro";
 import CollectionView from "../components/CollectionView.astro";
+import { loadStoreConfig } from "../lib/store";
 import { getCatalog, cacheShort } from "../lib/catalog";
 import { breadcrumbLd, itemListLd } from "../data/seo";
 export const prerender = false;
-const products = await getCatalog();
+const [products, config] = await Promise.all([getCatalog(), loadStoreConfig()]);
 cacheShort(Astro.response);
 const list = products.filter((p) => p.collection === "bladi");
 const crumbs: [string, string][] = [["Accueil", "/"], ["Boutique", "/boutique"], ["Collection Bladi", "/collection-bladi"]];
 ---
-<Page
+<Page config={config}
   title="Collection Bladi : sacs en cuir et tissu berbère | Maison Sabra"
   description="Sacs artisanaux en cuir raffiné et tissu berbère rayé. Inspirées du savoir-faire marocain."
   image="/maisonsabra/Azerwal-sac-3-_ms-1000x999.webp"

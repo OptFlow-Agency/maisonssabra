@@ -1,15 +1,16 @@
 ---
 import Page from "../layouts/Page.astro";
 import CollectionView from "../components/CollectionView.astro";
+import { loadStoreConfig } from "../lib/store";
 import { getCatalog, cacheShort } from "../lib/catalog";
 import { breadcrumbLd, itemListLd } from "../data/seo";
 export const prerender = false;
-const products = await getCatalog();
+const [products, config] = await Promise.all([getCatalog(), loadStoreConfig()]);
 cacheShort(Astro.response);
 const list = products;
 const crumbs: [string, string][] = [["Accueil", "/"], ["Boutique", "/boutique"]];
 ---
-<Page
+<Page config={config}
   title="Boutique : sacs artisanaux marocains en cuir et velours | Maison Sabra"
   description="Tous les sacs Maison Sabra : collection Bladi en cuir et tissu berbère, collection Z’man en velours et dorures. Inspirés du savoir-faire marocain."
   jsonLd={[breadcrumbLd(crumbs), itemListLd(list)]}

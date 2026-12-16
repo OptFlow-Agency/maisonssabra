@@ -58,12 +58,13 @@ const slides = [
       {slides.map((s, i) => (
         <img
           class={`hero-model absolute left-[33%] w-auto max-w-none [transform:translateX(-50%)] drop-shadow-[0_30px_40px_rgb(77_2_6/0.18)] ${s.cls}`}
-          src={s.img}
-          srcset={`${s.img640} 640w, ${s.img} ${s.w}w`}
+          src={i === 0 ? s.img : undefined}
+          srcset={i === 0 ? `${s.img640} 640w, ${s.img} ${s.w}w` : undefined}
+          data-srcset={i !== 0 ? `${s.img640} 640w, ${s.img} ${s.w}w` : undefined}
           sizes="(max-width: 768px) 70vw, 40vw"
           width={s.w} height={s.h}
           alt={s.alt}
-          fetchpriority={i === 0 ? "high" : undefined}
+          fetchpriority={i === 0 ? "high" : "low"}
           loading={i === 0 ? "eager" : "lazy"}
           decoding="async"
           data-slide-img={i}
@@ -144,18 +145,39 @@ const slides = [
     const dots = [...hero.querySelectorAll<HTMLButtonElement>("[data-goto]")];
     let cur = 0, start = performance.now(), elapsed = 0, paused = false, visible = true;
 
-    const show = (i: number) => {
-      cur = (i + slides.length) % slides.length;
+    const load = (img: HTMLImageElement) => {
+      if (!img.srcset && img.dataset.srcset) {
+        img.loading = "eager";
+        img.srcset = img.dataset.srcset;
+      }
+    };
+    // Give the first scene the bandwidth before warming the next one.
+    const warm = () => imgs.slice(1).forEach(load);
+    if (imgs[0].complete) warm();
+    else imgs[0].addEventListener("load", warm, { once: true });
+
+    let pending: number | undefined;
+    const show = async (i: number) => {
+      const next = (i + slides.length) % slides.length;
+      if (pending === next) return;
+      pending = next;
+      const img = imgs[next];
+      load(img);
+      if (!img.complete || !img.naturalWidth) {
+        try { await img.decode(); } catch {
+          if (pending === next) { pending = undefined; elapsed = 0; start = performance.now(); }
+          return;
+        }
+        if (pending !== next) return;
+      }
+      pending = undefined;
+      cur = next;
       hero.dataset.active = String(cur);
       slides.forEach((s, k) => { const on = k === cur; s.toggleAttribute("inert", !on); on ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true"); });
-      imgs.forEach((im, k) => { const on = k === cur; if (on && im.loading === "lazy") im.loading = "eager"; on ? im.removeAttribute("aria-hidden") : im.setAttribute("aria-hidden", "true"); });
+      imgs.forEach((im, k) => { const on = k === cur; on ? im.removeAttribute("aria-hidden") : im.setAttribute("aria-hidden", "true"); });
       dots.forEach((d, k) => d.setAttribute("aria-pressed", String(k === cur)));
       elapsed = 0; start = performance.now();
     };
-    // Warm the second model once the page is idle so the first swap never shows an empty frame.
-    const warm = () => imgs.forEach((im) => (im.loading = "eager"));
-    if ("requestIdleCallback" in window) requestIdleCallback(warm); else setTimeout(warm, 1500);
-
     const sync = () => {
       const was = paused;
       // Always alternating while in view; only an off-screen hero or a hidden tab holds the current scene.
@@ -166,7 +188,7 @@ const slides = [
     const frame = (now: number) => {
       const t = paused ? elapsed : elapsed + (now - start);
       dots.forEach((d, k) => { const bar = d.querySelector<HTMLElement>("[data-progress]")!; bar.style.transform = `scaleX(${k === cur ? Math.min(1, t / DWELL) : 0})`; });
-      if (!paused && t >= DWELL) show(cur + 1);
+      if (!paused && pending === undefined && t >= DWELL) show(cur + 1);
       requestAnimationFrame(frame);
     };
     dots.forEach((d) => d.addEventListener("click", () => { show(Number(d.dataset.goto)); sync(); }));
@@ -213,15 +235,15 @@ const slides = [
 
   /* Entrance on first load: the scene settles, the models step in, the copy follows line by line. */
   @media (prefers-reduced-motion: no-preference) {
-    .hero-bg { animation: hero-settle 2.2s var(--ease-out) both; }
-    .hero-models { animation: hero-step 1.4s var(--ease-out) .15s both; }
-    .hero-wordmark { animation: hero-fade 2s var(--ease-out) .3s both; }
-    .hero-in { animation: hero-up .9s var(--ease-out) both; }
-    .hero-slide .hero-in:nth-child(1) { animation-delay: .45s; }
-    .hero-slide .hero-in:nth-child(2) { animation-delay: .55s; }
-    .hero-slide .hero-in:nth-child(3) { animation-delay: .65s; }
-    .hero-copy > .hero-in:nth-of-type(2) { animation-delay: .75s; }
-    .hero-index { animation-delay: .9s; }
+    .hero-bg { animation: hero-settle 1s var(--ease-out) both; }
+    .hero-models { animation: hero-step .55s var(--ease-out) both; }
+    .hero-wordmark { animation: hero-fade .65s var(--ease-out) both; }
+    .hero-in { animation: hero-up .4s var(--ease-out) both; }
+    .hero-slide .hero-in:nth-child(1) { animation-delay: .1s; }
+    .hero-slide .hero-in:nth-child(2) { animation-delay: .15s; }
+    .hero-slide .hero-in:nth-child(3) { animation-delay: .2s; }
+    .hero-copy > .hero-in:nth-of-type(2) { animation-delay: .25s; }
+    .hero-index { animation-delay: .3s; }
     @keyframes hero-settle { from { scale: 1.08; } }
     @keyframes hero-step { from { opacity: 0; translate: -3% 4%; } }
     @keyframes hero-fade { from { opacity: 0; } }

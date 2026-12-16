@@ -7,9 +7,10 @@ import CartDrawer from "../components/CartDrawer.astro";
 import FloatingCart from "../components/FloatingCart.astro";
 import Toast from "../components/Toast.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
-import { loadStoreConfig } from "../lib/store";
+import { loadStoreConfig, type StoreConfig } from "../lib/store";
 
 interface Props {
+  config?: StoreConfig;
   title: string;
   description: string;
   image?: string;
@@ -20,8 +21,8 @@ interface Props {
   bare?: boolean;
   whatsappText?: string;
 }
-const { bare = false, whatsappText, ...seo } = Astro.props;
-const config = await loadStoreConfig();
+const { bare = false, whatsappText, config: suppliedConfig, ...seo } = Astro.props;
+const config = suppliedConfig ?? await loadStoreConfig();
 ---
 <Base {...seo}>
   <AnnouncementBar config={config} />

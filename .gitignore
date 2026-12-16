@@ -26,3 +26,6 @@ pnpm-debug.log*
 # vercel build output
 .vercel/
 
+# Local Lighthouse results
+.lighthouseci/
+perf-reports/
