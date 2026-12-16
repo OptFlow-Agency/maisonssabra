@@ -1,0 +1,106 @@
+---
+import Layout from "../layouts/Layout.astro";
+import OrderForm from "./OrderForm.astro";
+import Hero from "./Hero.astro";
+import Story from "./Story.astro";
+import Faq from "./Faq.astro";
+import SiteFooter from "./SiteFooter.astro";
+import StickyCta from "./StickyCta.astro";
+import UpsellView from "./UpsellView.astro";
+import ThanksView from "./ThanksView.astro";
+import { shipLong } from "../lib/copy.js";
+import { loadCollection } from "../data/products.js";
+import { loadBundles } from "../../lib/offer";
+import { variant } from "../../data/products";
+import type { Product } from "../../data/products";
+interface Props { modelId?: string; catalog?: Product[]; collection?: string }
+const { modelId, catalog, collection = "zman" } = Astro.props;
+const products = await loadCollection(collection);
+const bladi = collection === "bladi";
+const brand = bladi ? "Bladi" : "Z’man";
+const models = catalog ? products.flatMap(model => {
+  const product = catalog.find(item => item.slug === model.slug);
+  if (!product || product.variants?.length) return [];
+  // Slides at 800 px and thumbnails at 480 px (CRM sizes): the full 1000 px original was loaded even for 64 px thumbnails.
+  const first = product.gallery?.[0] ?? product.img;
+  const slide = variant(first, 800), small = variant(first, 480);
+  return [{
+    ...model, name: product.name, price: product.price, referencePrice: product.was,
+    thumb: variant(product.img, 480), stock: product.stock,
+    stockStatus: product.purchasable === false ? "out_of_stock" : model.stockStatus,
+    images: [{ src: slide, thumb: small, alt: product.alt, w: slide === first ? 1000 : 800, h: slide === first ? 988 : 790 }, ...model.images.filter(image => image.src !== slide && image.src !== first)],
+  }];
+}) : products;
+const initial = models.find(p => p.id === (modelId ?? "rouge")) ?? models[0];
+// Cartes d’offre pilotées par le CRM (Ventes → Offres, type « Bundle ») : titre, textes, badge, pourcentage, ordre.
+const crmOffers = await loadBundles();
+---
+<Layout initial={initial} models={models} productRoute={!!modelId}>
+  <a class="skip" href="#hero">Aller au contenu</a>
+
+  <div class="demo-ribbon" id="demo-ribbon" hidden role="note">
+    MODE DÉMONSTRATION — aucune commande n’est enregistrée tant que les variables <code>PUBLIC_CRM_*</code> ne sont pas configurées.
+  </div>
+
+  <div class="announce" role="note"><span>{shipLong}</span></div>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Maison Sabra — accueil du site officiel">
+      <img src="/assets/logo-ms.webp" width="36" height="36" alt="" class="brand-mark" />
+      <span class="brand-word">Maison Sabra</span>
+    </a>
+    <a class="collection-label" href={bladi ? "/collection-bladi" : "/collection-zman"}>Collection {brand}</a>
+    <a class="support-link" id="support-link" href="#faq">Aide</a>
+  </header>
+
+  <script type="application/json" id="crm-offers" set:html={JSON.stringify(crmOffers).replace(/</g, "\\u003c")} />
+  <script type="application/json" id="zman-models"set:html={JSON.stringify(models).replace(/</g, "\\u003c")} />
+  {catalog && <script type="application/json" id="catalog-models" set:html={JSON.stringify(models).replace(/</g, "\\u003c")} />}
+  <main id="main">
+    <Hero models={models} initial={initial} />
+    <Story initial={initial} />
+    <!-- Avis : la cliente écrit le sien. Enregistré dans le CMS (Ventes → Avis) en attente de validation, lié au modèle affiché. -->
+    <section class="review-form-wrap" id="avis" aria-labelledby="h-review">
+      <h2 id="h-review">Donnez votre avis</h2>
+      <p class="muted">Votre avis sur le <strong id="rv-product">{initial.name}</strong>. Il sera publié après vérification par notre équipe.</p>
+      <form id="review-form" novalidate>
+        <fieldset class="rv-stars">
+          <legend>Votre note</legend>
+          <div class="rv-stars-row">
+            {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" id={`rv-${n}`} value={n} aria-describedby="e-rv-rating" /><label for={`rv-${n}`} title={`${n} sur 5`}><span class="visually-hidden">{n} sur 5</span><span aria-hidden="true">★</span></label></>)}
+          </div>
+          <p class="err" id="e-rv-rating" hidden></p>
+        </fieldset>
+        <div class="field">
+          <label for="rv-author">Votre prénom</label>
+          <input id="rv-author" name="author" type="text" autocomplete="given-name" maxlength="60" required aria-describedby="e-rv-author" placeholder="Ex. Salma R." />
+          <p class="err" id="e-rv-author" hidden></p>
+        </div>
+        <div class="field">
+          <label for="rv-text">Votre avis</label>
+          <textarea id="rv-text" name="text" maxlength="1500" required aria-describedby="e-rv-text" placeholder="Qualité, finitions, livraison… qu’avez-vous pensé du sac ?"></textarea>
+          <p class="err" id="e-rv-text" hidden></p>
+        </div>
+        <div class="rv-hp" aria-hidden="true"><label for="rv-website">Site web</label><input id="rv-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <p class="form-alert" id="rv-alert" role="alert" hidden></p>
+        <button class="btn btn-primary" id="rv-submit" type="submit">Envoyer mon avis</button>
+      </form>
+      <p class="rv-done" id="rv-done" role="status" tabindex="-1" hidden>Merci ! Votre avis a bien été envoyé. Il apparaîtra sur la page dès qu’il aura été vérifié.</p>
+    </section>
+    <Faq collection={collection} />
+
+  </main>
+
+  <SiteFooter />
+  <StickyCta />
+  <dialog id="view-checkout" data-lenis-prevent class="checkout-step" aria-labelledby="h-order">
+    <button type="button" id="close-checkout" aria-label="Fermer la commande">Fermer ×</button>
+    <OrderForm />
+  </dialog>
+  <UpsellView />
+  <ThanksView />
+
+  <script>
+    import "../scripts/app.js";
+  </script>
+</Layout>

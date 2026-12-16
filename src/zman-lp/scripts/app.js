@@ -1,37 +1,51 @@
+import { renderCraftsmanship } from "../../lib/product-craftsmanship";
+import "../../scripts/review-audio";
+import { crmUrl } from "../../lib/crm";
 import { config as C } from "../data/config.js";
-import { products as P } from "../data/products.js";
 import * as L from "../lib/logic.js";
 import { analytics as A } from "../lib/events.js";
 import { crmReady, placeOrder, checkPromo } from "../lib/crm.js";
 import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
+import { specsHtml, descHtml } from "../lib/details.js";
+import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
+import { groupReviews, showAvailableReviewTab } from "../../lib/review-tabs.js";
+import { renderShowcase } from "../../lib/product-showcase";
 
 (function () {
+  if (!document.querySelector("#order-form") || !document.querySelector("#g-track")) return;
+  const catalog = document.getElementById("catalog-models");
+  const P = catalog ? JSON.parse(catalog.textContent) : JSON.parse(document.getElementById("zman-models").textContent);
+  const BRAND = P[0] && P[0].collection === "bladi" ? "Bladi" : "Z’man";
+  window.ZMAN_SLUGS = Object.fromEntries(P.map(m => [m.id, m.slug])); // id de modèle → slug du catalogue (lib/crm.js)
+  // Offre « duo » pilotée par le CRM (Ventes → Offres) : sans offre active à 2 sacs, la section est masquée.
+  // Sans CRM (dev local), la config reste la référence.
+  var DUO_ELIGIBLE = null; // slugs éligibles, null = tous
+  if (crmReady) {
+    // Cartes du CRM (Ventes → Offres, type Bundle, dans leur ordre) : la page a deux emplacements, 1 sac et 2 sacs.
+    // 1 sac : première offre sans réduction pour 1 article. 2 sacs : première offre avec réduction (2ᵉ sac ou lot de 2).
+    var cms = JSON.parse((document.getElementById("crm-offers") || {}).textContent || "[]") || [];
+    var cmsSingle = cms.filter(function (o) { return o.quantity === 1 && !(o.percent > 0); })[0];
+    var cmsDuo = cms.filter(function (o) { return o.percent > 0 && o.code && (o.second_item_only || o.quantity >= 2); })[0];
+    var fromCms = function (o, id, qty) {
+      return { id: id, qty: qty, title: o.title, discountPercent: o.percent || 0, code: o.code || "", badge: o.badge || "", defaultSelected: !!o.default_selected, secondOnly: !!o.second_item_only, subtitle: o.subtitle || "", advantage: o.advantage || "", order: cms.indexOf(o) };
+    };
+    var single = cmsSingle ? fromCms(cmsSingle, "simple", 1) : C.offers.filter(function (o) { return o.id === "simple"; })[0];
+    C.offers = [single, cmsDuo && fromCms(cmsDuo, "duo", 2)].filter(Boolean)
+      .sort(function (a, b) { return (a.order == null ? -1 : a.order) - (b.order == null ? -1 : b.order); });
+    if (cmsDuo && cmsDuo.products.length) DUO_ELIGIBLE = cmsDuo.products;
+  }
+  var duoEligible = function (m) { return !!m && (!DUO_ELIGIBLE || DUO_ELIGIBLE.indexOf(m.slug) !== -1); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var money = function (n) { return L.formatMAD(n, C.currency); };
   var byId = function (id) { return P.filter(function (p) { return p.id === id; })[0]; };
 
-  var state = { modelId: "rouge", offerId: "", bags: ["rouge", null], slide: 0, checkoutStarted: false, submitting: false, clientOrderId: A.newId(), done: false };
+  var DEF = (P.find(function (m) { return m.id === "rouge"; }) || P[0]).id;
+  var state = { modelId: DEF, offerId: "", bags: [DEF, null], slide: 0, checkoutStarted: false, submitting: false, clientOrderId: A.newId(), done: false };
 
   /* ---------- 0. Valeurs issues de la config ---------- */
-  /** Note + ventes + pastille « meilleure vente » : uniquement ce qui est renseigné dans ZMAN_CONFIG.trust. */
-  function renderTrust() {
-    var T = C.trust || {};
-    var on = !!T.enabled, hasRating = on && T.rating > 0 && T.count > 0;
-    var fr = function (n) { return Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
-    var badge = $("#best-badge"); badge.hidden = !(on && T.badge); $("#best-badge-text").textContent = T.badge || "";
-    var box = $("#trust-proof"); box.hidden = !(hasRating || (on && T.soldThisWeek));
-    if (box.hidden) return;
-    $(".tp-stars", box).hidden = !hasRating; $("#tp-count").hidden = !hasRating; $("#tp-sold").hidden = !(on && T.soldThisWeek);
-    if (hasRating) { $("#tp-rating").textContent = fr(T.rating); $("#tp-count").textContent = "(" + T.count + " clients)"; }
-    if (on && T.soldThisWeek) $("#tp-sold").textContent = "🔥 " + T.soldThisWeek + " vendus cette semaine";
-    var label = (hasRating ? "Note " + fr(T.rating) + " sur 5 d’après " + T.count + " clients. " : "") + (T.soldThisWeek ? "Plus de " + String(T.soldThisWeek).replace("+", "") + " sacs vendus cette semaine." : "");
-    box.setAttribute("role", "group"); box.setAttribute("aria-label", label.trim());
-  }
-
   function applyStatic() {
-    renderTrust();
     $("#demo-ribbon").hidden = crmReady;
   }
 
@@ -41,8 +55,16 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     var m = byId(id); if (!m) return;
     var changed = state.modelId !== id;
     state.modelId = id; state.slide = 0;
-    state.bags[0] = id; renderHero(m); renderSpecs(m); syncSwatches(); syncColorCards(); syncForm();
-    $$(".js-price").forEach(function (e) { e.innerHTML = money(m.price); });
+    state.bags[0] = id; renderHero(m); syncSwatches(); syncForm();
+
+    if (changed && catalog && document.querySelector("#hero").dataset.model !== id) {
+      const path = new URL(location.href);
+      path.pathname = "/produit/" + m.slug;
+      path.searchParams.delete("model");
+      history.replaceState(null, "", path);
+      document.querySelector("#hero").dataset.model = id;
+      document.title = m.name + " | Maison Sabra";
+    }
     if (changed) {
       // ViewContent n'est émis qu'UNE fois à l'arrivée (voir init) : changer de coloris ne gonfle pas ce compteur.
       A.track("SelectVariant", { content_ids: [String(m.wooProductId)], content_name: m.name, content_type: "product", value: m.price, currency: C.currency }, { custom: true });
@@ -53,26 +75,197 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
 
   /* ---------- 2. Hero : galerie + infos ---------- */
   function renderHero(m) {
-    $("#p-name").textContent = m.name;
-    $("#p-tagline").textContent = m.tagline;
-    $("#p-blurb").textContent = m.blurb;
+    for (const product of P) {
+      const swatch = document.getElementById("sw-" + product.id);
+      if (swatch) swatch.parentElement.dataset.out = String(product.stockStatus === "out_of_stock");
+    }
+    const soldOut = m.stockStatus === "out_of_stock";
+    $("#stock-note").textContent = soldOut ? "Épuisée" : m.stock > 0 && m.stock <= 5 ? "Plus que " + m.stock + " en " + m.colorLabel : "";
+    // Le bouton WhatsApp flottant suit le modèle affiché (et propose d'être prévenue s'il est épuisé).
+    const wa = $("[data-whatsapp-float]");
+    if (wa) wa.href = waHref((soldOut ? "Prévenez-moi du retour de " : "Bonjour, j’ai une question sur ") + m.name + " · " + m.colorLabel);
+    updateDispatch();
+    loadReviews(m);
     $("#p-price").innerHTML = money(m.price);
+    $$("[data-sticky-collection]").forEach(el => { el.textContent = m.collection === "bladi" ? "Bladi" : "Z’man"; });
+    const stickyRef = $(".sticky-reference");
+    if (stickyRef) { stickyRef.textContent = money(m.referencePrice); stickyRef.hidden = !(C.showReferencePrice && m.referencePrice > m.price); }
     var ref = $("#p-ref");
     if (C.showReferencePrice && m.referencePrice > m.price) { ref.hidden = false; ref.innerHTML = money(m.referencePrice); ref.setAttribute("aria-label", "Ancien prix " + m.referencePrice + " dirhams"); }
     else ref.hidden = true;
+    $("#discount").hidden = ref.hidden;
+    const pct = Math.round(100 * (1 - m.price / m.referencePrice));
+    $("#discount").textContent = "−" + pct + " %";
+    $("#saving").hidden = ref.hidden;
+    $("#saving-amount").innerHTML = money(m.referencePrice - m.price);
+    const end = new Date(m.promoEnd);
+    $("#promo-end").hidden = ref.hidden || !(end > new Date());
+    if (!$("#promo-end").hidden) $("#promo-end").textContent = "Offre −" + pct + " % jusqu’au " + localDate(end);
     $("#swatch-current").textContent = m.colorLabel;
+    renderCraftsmanship(document, m.craftsmanship);
+    var parts = m.name.split(/\s+[–-]\s+/);
+    $("#h1-main").textContent = parts[0]; var sub = $("#h1-sub"); sub.textContent = "";
+    // "&" upright: the italic ampersand reads like "Et" to some customers.
+    parts.slice(1).join(" – ").split("&").forEach(function (t, i) { if (i) { var a = document.createElement("span"); a.className = "amp"; a.textContent = "&"; sub.append(a); } sub.append(t); });
+    var rvp = $("#rv-product"); if (rvp) rvp.textContent = m.name;
+    var lede = $("#lede"); lede.textContent = m.tagline || ""; lede.hidden = !lede.textContent;
+    var dd = $("#d-desc"); dd.innerHTML = descHtml(m); dd.hidden = !dd.innerHTML;
+    var bl = $("#benefits");
+    bl.innerHTML = (m.benefits || []).map(function (b) { return "<li><span class=\"b-icon\">" + (b.icon || "") + "</span><span><strong>" + esc(b.title) + "</strong>" + (b.description ? '<span class="b-desc">' + esc(b.description) + "</span>" : "") + "</span></li>"; }).join("");
+    bl.hidden = !(m.benefits || []).length;
+    $("#acc-desc").hidden = dd.hidden && bl.hidden;
+    renderShowcase(document, m.showcase);
+    var specs = $("#specs");
+    if (specs) { specs.innerHTML = specsHtml(m); $("#details").hidden = !specs.innerHTML; }
 
     var track = $("#g-track");
     track.innerHTML = m.images.map(function (im, i) {
+      if (im.video) return '<div class="g-slide"><video controls playsinline preload="none" width="' + im.w + '" height="' + im.h + '" poster="' + esc(im.src) + '" src="' + esc(im.video) + '" aria-label="' + esc(im.alt) + '"></video></div>';
       return '<div class="g-slide" role="group" aria-roledescription="diapositive" aria-label="Photo ' + (i + 1) + " sur " + m.images.length + '">' +
-        '<img src="' + im.src + '" alt="' + im.alt + '" width="' + im.w + '" height="' + im.h + '" ' +
+        '<img src="' + esc(im.src) + '" alt="' + esc(im.alt) + '" width="' + im.w + '" height="' + im.h + '" ' +
         (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async"></div>';
     }).join("");
     track.scrollLeft = 0;
     $("#g-thumbs").innerHTML = m.images.map(function (im, i) {
-      return '<button type="button" class="g-thumb" data-i="' + i + '" aria-label="Voir la photo ' + (i + 1) + '"><img src="' + im.src + '" alt="" width="64" height="64" loading="lazy"></button>';
+      return '<button type="button" class="g-thumb" data-i="' + i + '" aria-label="Voir la photo ' + (i + 1) + '"><img src="' + esc(im.thumb || im.src) + '" alt="" width="64" height="64" loading="lazy"></button>';
     }).join("");
     updateGalleryUI();
+  }
+  function localDate(date) {
+    return date.toLocaleDateString("fr-MA", {day:"numeric", month:"long", timeZone:"Africa/Casablanca"});
+  }
+  function dispatchText() {
+    const {shipsWithinHours, deliveryMinDays, deliveryMaxDays} = C.shipping;
+    let text = "Expédiée sous " + shipsWithinHours + "h";
+    if (Number.isInteger(deliveryMinDays) && deliveryMaxDays >= deliveryMinDays && Number.isInteger(deliveryMaxDays)) {
+      const dispatch = Date.now() + shipsWithinHours * 3600000;
+      text += " · Livraison estimée du " + localDate(new Date(dispatch + deliveryMinDays * 86400000)) + " au " + localDate(new Date(dispatch + deliveryMaxDays * 86400000));
+    }
+    return text;
+  }
+  const clock = new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+  function updateDispatch() {
+    if (!$("#dispatch")) return; // ligne d'expédition retirée de la fiche produit
+    const [h,m,s] = clock.format(new Date()).split(":").map(Number);
+    const remaining = (C.shipping.sameDayCutoffHour - h) * 3600 - m * 60 - s;
+    $("#dispatch").textContent = Number.isInteger(C.shipping.sameDayCutoffHour) && remaining > 0
+      ? "Commandée avant " + C.shipping.sameDayCutoffHour + "h, expédiée aujourd’hui · " + Math.floor(remaining / 3600) + " h " + Math.floor(remaining % 3600 / 60) + " min"
+      : dispatchText();
+  }
+  if (Number.isInteger(C.shipping.sameDayCutoffHour)) setInterval(updateDispatch, 1000);
+  const reviewCarousel = $("#tcar");
+  const reviewTabs = $("[data-review-tabs]", reviewCarousel);
+  const reviewPrev = $("#tcar-prev");
+  const reviewNext = $("#tcar-next");
+  let reviewTrack;
+  let reviewCount = 0;
+  let reviewScrollTimer;
+  let reviewRequest = 0;
+
+  // La distance entre deux cartes comprend l'espace entre elles.
+  const reviewStep = () => reviewTrack.children[1].offsetLeft - reviewTrack.children[0].offsetLeft;
+  function resetReviewCarousel() {
+    clearTimeout(reviewScrollTimer);
+    reviewTrack = $("[data-review-panel]:not([hidden]) .tcar-track", reviewTabs);
+    for (const copy of $$("[data-review-copy]", reviewTrack)) copy.remove();
+    reviewCount = reviewTrack.children.length;
+    for (const arrow of [reviewPrev, reviewNext]) {
+      arrow.hidden = reviewCount < 2;
+      arrow.setAttribute("aria-controls", reviewTrack.id);
+    }
+    if (reviewCount < 2) return;
+
+    // Les copies permettent de franchir chaque extrémité en un seul glissement.
+    const first = reviewTrack.firstElementChild.cloneNode(true);
+    const last = reviewTrack.lastElementChild.cloneNode(true);
+    for (const copy of [first, last]) {
+      copy.setAttribute("aria-hidden", "true");
+      copy.setAttribute("data-review-copy", "");
+      copy.inert = true;
+    }
+    reviewTrack.prepend(last);
+    reviewTrack.append(first);
+    reviewTrack.scrollTo({ left: reviewStep(), behavior: "instant" });
+  }
+
+  function recenterReviews() {
+    if (reviewCount < 2 || !reviewTrack.clientWidth) return;
+    const step = reviewStep();
+    const index = Math.round(reviewTrack.scrollLeft / step);
+    if (index === 0) reviewTrack.scrollTo({ left: reviewCount * step, behavior: "instant" });
+    if (index === reviewCount + 1) reviewTrack.scrollTo({ left: step, behavior: "instant" });
+  }
+
+  function moveReview(direction) {
+    if (reviewCount < 2) return;
+    recenterReviews();
+    const step = reviewStep();
+    const index = Math.round(reviewTrack.scrollLeft / step);
+    reviewTrack.scrollTo({ left: (index + direction) * step, behavior: reduceMotion ? "instant" : "smooth" });
+  }
+
+  reviewPrev.addEventListener("click", () => moveReview(-1));
+  reviewNext.addEventListener("click", () => moveReview(1));
+  reviewTabs.addEventListener("review-tab-change", resetReviewCarousel);
+  reviewTabs.addEventListener("keydown", (event) => {
+    if (event.target !== reviewTrack.parentElement || reviewCount < 2 || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    moveReview(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  for (const track of $$(".tcar-track", reviewTabs)) {
+    if ("onscrollend" in track) {
+      track.addEventListener("scrollend", () => {
+        if (track === reviewTrack) recenterReviews();
+      });
+    } else {
+      track.addEventListener("scroll", () => {
+        if (track !== reviewTrack) return;
+        clearTimeout(reviewScrollTimer);
+        reviewScrollTimer = setTimeout(recenterReviews, 140);
+      }, { passive: true });
+    }
+  }
+  resetReviewCarousel();
+
+  async function loadReviews(m) {
+    const request = ++reviewRequest;
+    for (const audio of $$("audio", reviewTabs)) if (!audio.paused) audio.pause();
+    document.getElementById("review-schema")?.remove();
+    const link = $("#rating-link");
+    const show = (on) => { link.hidden = reviewCarousel.hidden = !on; };
+    if (!crmReady) return show(false);
+    try {
+      const response = await fetch(crmUrl("/reviews?product=" + encodeURIComponent(m.slug)), {signal:AbortSignal.timeout(5000)});
+      if (request !== reviewRequest) return;
+      if (!response.ok) return show(false);
+      const data = await response.json();
+      if (request !== reviewRequest) return;
+      const s = reviewStats(data);
+      if (!s.count) return show(false);
+      link.innerHTML = ratingHtml(s);
+      const groups = groupReviews(s.reviews);
+      for (const [format, reviews] of Object.entries(groups)) {
+        const panel = $(`[data-review-panel="${format}"]`, reviewTabs);
+        $(".tcar-track", panel).innerHTML = slidesHtml(reviews, format);
+        $(".tcar-empty", panel).hidden = reviews.length > 0;
+      }
+      // Données structurées : seulement les avis liés à une vraie commande (pas de note agrégée sur des témoignages recopiés).
+      const verified = s.rated.filter(r => r.verified);
+      if (verified.length) {
+        const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
+        const product = graph.find(p => p.url === m.url);
+        if (product) {
+          const schema = document.createElement("script");
+          schema.type = "application/ld+json"; schema.id = "review-schema";
+          schema.textContent = JSON.stringify({"@context":"https://schema.org", "@id":product.url, "@type":"Product",name:m.name,aggregateRating:{"@type":"AggregateRating",ratingValue:Number((verified.reduce((t,r)=>t+r.rating,0)/verified.length).toFixed(1)),reviewCount:verified.length}});
+          document.head.append(schema);
+        }
+      }
+      show(true);
+      showAvailableReviewTab(reviewTabs, groups);
+    } catch {
+      if (request === reviewRequest) show(false);
+    }
   }
   function updateGalleryUI() {
     var m = byId(state.modelId);
@@ -87,10 +280,14 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     state.slide = i; updateGalleryUI();
   }
   function initGallery() {
+    $("#g-track").addEventListener("click", e => {
+      if (e.target.matches("img")) e.target.closest(".g-slide").classList.toggle("zoomed");
+    });
     $("#g-thumbs").addEventListener("click", function (e) { var b = e.target.closest(".g-thumb"); if (b) goSlide(+b.dataset.i); });
     $("#g-prev").addEventListener("click", function () { goSlide(state.slide - 1); });
     $("#g-next").addEventListener("click", function () { goSlide(state.slide + 1); });
     $("#g-track").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { if (e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.children[state.slide]?.classList.toggle("zoomed"); } }
       if (e.key === "ArrowRight") { e.preventDefault(); goSlide(state.slide + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(state.slide - 1); }
     });
@@ -104,34 +301,15 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
 
   /* ---------- 3. Swatches (vrais boutons radio) ---------- */
   function initSwatches() {
+    $("#hero-offer-list").addEventListener("change", e => {
+      if (e.target.name === "hero-offer") document.getElementById("offer-" + e.target.value)?.click();
+    });
+    $("#duo-colors").addEventListener("change", e => {
+      if (e.target.name === "duo-color") document.getElementById("b2-" + e.target.value)?.click();
+    });
     $("#swatch-list").addEventListener("change", function (e) { if (e.target.name === "swatch") setModel(e.target.value); });
   }
   function syncSwatches() { var r = $("#sw-" + state.modelId); if (r) r.checked = true; }
-
-  /* ---------- 4. Specs ---------- */
-  function renderSpecs(m) {
-    $("#d-model").textContent = m.name;
-    var rows = [
-      ["Dimensions", m.dimensions], ["Poids", m.weight], ["Matières", m.materials], ["Couleurs", m.color],
-      ["Fermeture", m.closure], ["Chaîne", m.chain], ["Intérieur", m.lining], ["Port", m.carry || "Avec la chaîne dorée détachable"], ["Fabrication", m.origin],
-    ];
-    $("#specs").innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("");
-    $("#d-official").textContent = m.officialDescription;
-  }
-
-  /* ---------- 5. Cartes couleur ---------- */
-  function initColorCards() {
-    $("#color-grid").addEventListener("click", function (e) {
-      var b = e.target.closest(".cc-btn"); if (!b) return;
-      setModel(b.dataset.id, { scroll: "order" });
-    });
-  }
-  function syncColorCards() {
-    $$(".color-card").forEach(function (c) {
-      var sel = c.dataset.id === state.modelId; c.dataset.selected = sel;
-      $(".cc-btn", c).textContent = sel ? "✓ Sélectionné" : "Choisir ce modèle";
-    });
-  }
 
   function defaultOfferId() { var d = (C.offers || []).filter(function (o) { return o.defaultSelected; })[0] || C.offers[0]; return d.id; }
   function initOffer() { state.offerId = defaultOfferId(); renderOffers(); renderPickers(); syncForm(); }
@@ -167,15 +345,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
   /** Un résultat serveur est arrivé : offre masquée si le code est refusé, textes et totaux recalculés. */
   function promosChanged() {
     if (!offerAvailable(curOffer())) state.offerId = defaultOfferId();
-    renderOffers(); syncForm(); syncFaqOffer();
-  }
-  function syncFaqOffer() {
-    var d = OFFERS.filter(function (o) { return o.code; })[0]; if (!d) return;
-    $$("#faq-list details").forEach(function (el) {
-      if (el.querySelector("summary").textContent.indexOf("Comment fonctionne l’offre") !== 0) return;
-      el.hidden = !offerAvailable(d); var t = offerTotal(d);
-      el.querySelector("p").innerHTML = "Vous choisissez " + d.qty + " sacs Z’man, dans la même couleur ou dans deux couleurs différentes. " + shipFrag + " et " + offerPercent(d) + "% de réduction automatique" + (d.code ? " (code " + esc(d.code) + " appliqué)" : "") + " : " + money(t.total) + " au lieu de " + money(t.subtotal) + ".";
-    });
+    renderOffers(); syncForm();
   }
   function offerTotal(o) {
     var r = promoOf(o), prices = bagPrices(o);
@@ -183,23 +353,44 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
       var sub = prices.reduce(function (a, b) { return a + b; }, 0), ship = Number(C.shipping.cost) || 0;
       return { quantity: prices.length, subtotal: sub, discountPercent: r.percent, discount: r.discount, shipping: ship, total: sub - r.discount + ship };
     }
-    return L.computeOrder(prices, o.discountPercent, C.shipping.cost);
+    return L.computeOrder(prices, o.discountPercent, C.shipping.cost, bagIds(o));
   }
 
-  function renderOffers() {
-    $("#offer-list").innerHTML = OFFERS.filter(offerAvailable).map(function (o) {
-      var t = offerTotal(o), unit = byId(state.modelId).price, id = "offer-" + o.id, lines;
+  /** Cartes d'offre (formulaire et hero). Le code promo de l'offre est appliqué sans être montré à la cliente. */
+  /** Texte d'une carte écrit dans le CRM : HTML échappé, puis les repères remplacés ({prix}, {pourcentage}…). */
+  function fillOffer(text, o, t) {
+    var pct = offerPercent(o), discounted = pct > 0;
+    var vals = {
+      prix: '<b class="' + (discounted ? "offer-total" : "offer-unit") + '">' + money(discounted ? t.total : t.subtotal) + "</b>",
+      prix_barre: '<s class="offer-sub">' + money(t.subtotal) + "</s>",
+      pourcentage: String(pct), quantite: String(o.qty), collection: esc(BRAND), livraison: esc(shipFrag),
+    };
+    // Le pourcentage est mis en avant avec son signe et « % » (« −20 % ») quand ils l'entourent dans le texte.
+    return esc(text)
+      .replace(/([−-]?)\{pourcentage\}((?:\s|&nbsp;)*%)?/g, function (_, sign, unit) { return '<b class="offer-pct">' + sign + pct + (unit ? "\u00a0%" : "") + "</b>"; })
+      .replace(/\{(prix_barre|prix|quantite|collection|livraison)\}/g, function (_, k) { return vals[k]; });
+  }
+  /** Cartes d'offre (formulaire et hero). Le code promo de l'offre est appliqué sans être montré à la cliente. */
+  function offerCards(name, prefix) {
+    return OFFERS.filter(offerAvailable).map(function (o) {
+      var t = offerTotal(o), id = prefix + o.id, lines;
       if (offerPercent(o) > 0) {
-        lines = '<span class="offer-line">' + o.qty + " Sacs Z’man au choix.</span>" +
-          '<span class="offer-line offer-adv"><b>Avantage :</b> ' + shipFrag + " + " + offerPercent(o) + "% de réduction automatique" + (o.code ? " (Code : " + esc(o.code) + " appliqué)" : "") + ".</span>" +
-          '<span class="offer-line offer-est">Total estimé : <b class="offer-total">' + money(t.total) + '</b> au lieu de <s>' + money(t.subtotal) + "</s>.</span>";
+        var sub = o.subtitle || "{quantite} Sacs {collection} au choix.";
+        var adv = o.advantage || "{livraison} + " + (o.secondOnly ? "−{pourcentage} % sur le 2ᵉ sac" : "{pourcentage} % de réduction automatique");
+        lines = '<span class="offer-line">' + fillOffer(sub, o, t) + "</span>" +
+          '<span class="offer-line offer-adv"><b>Avantage :</b> ' + fillOffer(adv, o, t) + (/[.!?]\s*$/.test(adv) ? "" : ".") + "</span>" +
+          '<span class="offer-line offer-est">Total : <b class="offer-total">' + money(t.total) + '</b> au lieu de <s class="offer-sub">' + money(t.subtotal) + "</s>.</span>";
       } else {
-        lines = '<span class="offer-line">' + o.qty + " Sac Z’man au choix : <b>" + money(unit * o.qty) + "</b> (+ " + shipFrag + ").</span>";
+        lines = '<span class="offer-line">' + fillOffer(o.subtitle || "{quantite} Sac {collection} au choix : {prix} (+ {livraison}).", o, t) + "</span>";
       }
-      return '<div class="offer"><input class="offer-input" type="radio" name="offer" id="' + id + '" value="' + o.id + '"' + (o.id === state.offerId ? " checked" : "") + ">" +
+      return '<div class="offer"><input class="offer-input" type="radio" name="' + name + '" id="' + id + '" value="' + o.id + '"' + (o.id === state.offerId ? " checked" : "") + ">" +
         '<label class="offer-card' + (o.badge ? " is-reco" : "") + '" for="' + id + '"><span class="offer-dot" aria-hidden="true"></span><span class="offer-body">' +
         '<span class="offer-top"><strong class="offer-title">' + esc(o.title) + "</strong>" + (o.badge ? '<span class="offer-badge">' + esc(o.badge) + "</span>" : "") + "</span>" + lines + "</span></label></div>";
     }).join("");
+  }
+  function renderOffers() {
+    $("#offer-list").innerHTML = offerCards("offer", "offer-");
+    var hero = $("#hero-offer-list"); if (hero) hero.innerHTML = offerCards("hero-offer", "hero-offer-");
   }
 
   function renderPickers() {
@@ -219,7 +410,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
   function syncForm() {
     ensurePromos();
     var o = curOffer();
-    $$('input[name="offer"]').forEach(function (i) { i.checked = i.value === o.id; });
+    $$('input[name="offer"], input[name="hero-offer"]').forEach(function (i) { i.checked = i.value === o.id; });
     $("#bag-set-2").hidden = o.qty < 2;
     $("#bag-legend-1").textContent = o.qty > 1 ? "2. Sac 1 : choisissez sa couleur" : "2. Choisissez la couleur de votre sac";
     $("#bag-legend-2").textContent = "Sac 2 : choisissez sa couleur";
@@ -243,12 +434,30 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     var disc = t.discount > 0;
     $("#t-sub-row").hidden = !disc; $("#t-disc-row").hidden = !disc;
     $("#t-sub").innerHTML = money(t.subtotal);
-    $("#t-disc-label").textContent = "Réduction " + offerPercent(o) + "%" + (o.code ? " (" + o.code + " appliqué)" : "");
+    $("#t-disc-label").textContent = "Réduction " + (o.secondOnly ? "2ᵉ sac −" + offerPercent(o) + " %" : offerPercent(o) + " %");
     $("#t-disc").innerHTML = "−" + money(t.discount);
     $("#t-ship").textContent = freeShip ? "0 MAD (offerte)" : "Selon la ville — à confirmer";
     $("#t-total").innerHTML = money(t.total);
     // Les cartes d'offre affichent aussi le total estimé : on les garde synchronisées avec le prix courant
-    $$(".offer-total").forEach(function (e) { e.innerHTML = money(offerTotal(offerById("duo") || o).total); });
+    const duo = offerById("duo"), note = $("#duo-copy");
+    if (duo && note) {
+      const selected = o.id === "duo";
+      // The server already confirmed the offer when it rendered the page: only an explicit refusal of the code (null) hides it.
+      // A browser that cannot reach the CRM (CORS, network) keeps the offer, priced with the CRM percent.
+      note.hidden = !duoEligible(byId(state.modelId)) || (!selected && promoOf(duo) === null);
+      $$("#duo-colors input").forEach(function (i) { var m = byId(i.value); i.disabled = !m || m.stockStatus === "out_of_stock" || !duoEligible(m); });
+      $("#duo-colors").hidden = !selected;
+      const color = byId(state.bags[1]);
+      $("#duo-color-name").textContent = color ? "· " + color.colorLabel : "";
+      if (color) $("#duo-" + color.id).checked = true;
+      if (color || !selected) $("#duo-error").textContent = "";
+      $$(".js-price").forEach(el => { el.textContent = money(t.total); });
+    }
+    // Les cartes d'offre suivent le prix du modèle et les couleurs choisies.
+    var duoT = offerTotal(offerById("duo") || o);
+    $$(".offer-total").forEach(function (e) { e.innerHTML = money(duoT.total); });
+    $$(".offer-sub").forEach(function (e) { e.innerHTML = money(duoT.subtotal); });
+    $$(".offer-unit").forEach(function (e) { e.innerHTML = money(byId(state.modelId).price); });
   }
 
   function selectedIds() { var o = curOffer(); return state.bags.slice(0, o.qty).filter(Boolean); }
@@ -337,11 +546,11 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     alertBox("<strong>" + msg + "</strong> Réessayez, ou contactez-nous : <a href=\"" + waHref(orderText()) + "\" rel=\"noopener\">WhatsApp</a> · <a href=\"tel:" + C.contact.phoneTel + "\">" + C.contact.phoneDisplay + "</a>.");
   }
 
-  /** « Prénom Nom » → prénom + nom ; le repère de livraison facultatif est ajouté à l'adresse (la table `orders` n'a pas de colonne dédiée). */
+  /** « Prénom Nom » → prénom + nom ; le repère de livraison facultatif part dans `notes` (customerNotes côté CRM). */
   function customerOf(data) {
     var parts = String(data.fullName).trim().replace(/\s+/g, " ").split(" "), notes = String(data.notes || "").trim();
     return { firstName: parts[0], lastName: parts.slice(1).join(" "), phone: L.formatPhoneDisplay(data.phone),
-      address: data.address.trim() + (notes ? " — " + notes : ""), city: data.city.trim() };
+      address: data.address.trim(), city: data.city.trim(), notes: notes };
   }
 
   /** Mémorise la commande validée (rien n'est encore envoyé) et prépare l'upsell éventuel. */
@@ -389,7 +598,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
   function finalError(msg) {
     var box = $("#up-live").hidden ? $("#up-final-err") : $("#up-alert");
     if (!box) { box = document.createElement("p"); box.id = "up-final-err"; box.className = "form-alert"; box.setAttribute("role", "alert"); box.tabIndex = -1; $("#up-expired").appendChild(box); }
-    box.innerHTML = "<strong>" + msg + "</strong> Réessayez, ou contactez-nous : <a href=\"" + waHref("Bonjour Maison Sabra, ma commande Z’man n’a pas pu être envoyée.") + "\" rel=\"noopener\">WhatsApp</a> · <a href=\"tel:" + C.contact.phoneTel + "\">" + C.contact.phoneDisplay + "</a>.";
+    box.innerHTML = "<strong>" + msg + "</strong> Réessayez, ou contactez-nous : <a href=\"" + waHref("Bonjour Maison Sabra, ma commande " + BRAND + " n’a pas pu être envoyée.") + "\" rel=\"noopener\">WhatsApp</a> · <a href=\"tel:" + C.contact.phoneTel + "\">" + C.contact.phoneDisplay + "</a>.";
     box.hidden = false; box.focus();
   }
   function toThanks() { if (!session || session.placed) return go("thanks"); finalize(finalError); }
@@ -407,8 +616,8 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
   /* Événements propres au parcours post-commande : jamais de donnée personnelle, rien en mode démonstration. */
   function trackFlow(name, params) { if (!(session && session.simulated)) A.track(name, params || {}, { custom: true }); }
 
-  function hashFor(view) { return view === "main" ? location.pathname + location.search : HASHES[view]; }
-  function viewFromHash() { return location.hash === HASHES.upsell ? "upsell" : location.hash === HASHES.thanks ? "thanks" : "main"; }
+  function hashFor(view) { return view === "main" ? location.pathname + location.search : view === "checkout" ? "#commander" : HASHES[view]; }
+  function viewFromHash() { return location.hash === "#commander" ? "checkout" : location.hash === HASHES.upsell ? "upsell" : location.hash === HASHES.thanks ? "thanks" : "main"; }
   function clearTimers() { clearInterval(tickId); clearTimeout(expireId); tickId = expireId = null; }
 
   function go(view) {
@@ -430,12 +639,21 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
       if (up && up.status === "pending") view = "upsell";
       else { if (curView !== "thanks") finalize(finalError); return; }
     }
-    if (view === "main" && state.done) resetOrder(); // retour arrière après une commande : on repart d'un formulaire propre
+    if ((view === "main" || view === "checkout") && state.done) resetOrder(); // retour arrière après une commande : on repart d'un formulaire propre
     if (view !== (want || viewFromHash())) { try { history.replaceState(null, "", hashFor(view)); } catch (e) {} }
     if (view === curView && !force) return;
     clearTimers(); curView = view; document.body.dataset.view = view;
     $$(".view").forEach(function (v) { v.hidden = v.id !== "view-" + view; });
-    window.scrollTo(0, 0);
+    const dialog = $("#view-checkout");
+    if (view === "checkout") {
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      $("#f-name").focus({preventScroll:true});
+    } else if (dialog.open) {
+      dialog.close();
+    } else if (view !== "main") {
+      window.scrollTo(0, 0);
+    }
     if (view === "upsell") renderUpsell(); else if (view === "thanks") renderThanks();
   }
 
@@ -493,7 +711,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     var s = session, first = byId(s.bags[0]);
     $("#up-sim").hidden = !s.simulated;
     var pctOf = upTotals(s.bags[0], upChoices(s.bags[0])[0]).discountPercent;
-    if (upLive()) $("#up-title").innerHTML = "Un 2<sup>e</sup> sac Z’man à <span id=\"up-pct\"></span>, rien que pour vous.";
+    if (upLive()) $("#up-title").innerHTML = "Un 2<sup>e</sup> sac " + BRAND + " à <span id=\"up-pct\"></span>, rien que pour vous.";
     $("#up-pct").textContent = "−" + pctOf + " %";
     $("#up-current").innerHTML = '<img src="' + first.thumb + '" alt="" width="52" height="52"><span><small>Votre commande</small>' + esc(first.name) + " · " + nb(money(first.price)) + "</span>";
     // Les couleurs proposées excluent TOUJOURS celle déjà commandée sur la page principale.
@@ -594,7 +812,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     return offerTotals(s, ship);
   }
   function offerTotals(s, ship) {
-    var t = L.computeOrder(s.bags.map(priceOf), s.offerPct, ship);
+    var t = L.computeOrder(s.bags.map(priceOf), s.offerPct, ship, s.bags);
     if (s.offerDiscount != null) { t.discount = s.offerDiscount; t.total = t.subtotal - s.offerDiscount + t.shipping; }
     return t;
   }
@@ -631,7 +849,7 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
         'Une fois la commande confirmée, elle est préparée et expédiée par Maison Sabra, selon la <a href="' + C.links.delivery + '" target="_blank" rel="noopener">politique de livraison</a>.') +
       step("Livraison partout au Maroc", freeShip ? "La livraison est offerte. Le livreur vous contacte pour convenir de la remise du colis." : "Les frais de livraison, qui dépendent de votre ville, vous sont confirmés lors de l’appel.") +
       step("Vous payez à la réception", "Le règlement se fait en espèces, à la livraison. Aucun paiement en ligne n’est demandé.");
-    $("#ty-help").innerHTML = 'Une question ? <a href="' + waHref("Bonjour Maison Sabra, j’ai une question sur ma commande Z’man.") + '" rel="noopener">WhatsApp</a> · <a href="tel:' + C.contact.phoneTel + '">' + C.contact.phoneDisplay + "</a>. Un souci à la réception ? Voir la " +
+    $("#ty-help").innerHTML = 'Une question ? <a href="' + waHref("Bonjour Maison Sabra, j’ai une question sur ma commande " + BRAND + ".") + '" rel="noopener">WhatsApp</a> · <a href="tel:' + C.contact.phoneTel + '">' + C.contact.phoneDisplay + "</a>. Un souci à la réception ? Voir la " +
       '<a href="' + C.links.returns + '" target="_blank" rel="noopener">politique de retours</a>.';
     $("#ty-back").href = C.links.collection;
     if (!s.thanksViewed) {
@@ -658,22 +876,12 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
     route(null, true); // lien direct / rechargement : reprend l'upsell s'il court encore, sinon remerciement ou page principale
   }
 
-  /* ---------- 8. Avis (uniquement s'ils existent dans la config) ---------- */
-  function renderTestimonials() {
-    var t = (C.testimonials || []).filter(function (x) { return x && x.text && x.author; });
-    if (!t.length) return;
-    var box = $("#testimonials"); box.hidden = false;
-    box.innerHTML = t.map(function (x) { var e = function (s) { return String(s).replace(/[<>&"]/g, ""); };
-      return '<blockquote class="quote">« ' + e(x.text) + " »<cite>" + e(x.author) + (x.source ? " · " + e(x.source) : "") + "</cite></blockquote>"; }).join("");
-  }
-
   /* ---------- 9. CTA collant mobile ---------- */
   function initSticky() {
-    var bar = $("#sticky-cta"), heroCta = $("#hero-cta"), order = $("#order"), vis = { hero: true, order: false };
-    function upd() { bar.hidden = vis.hero || vis.order || state.done; }
-    if (!("IntersectionObserver" in window)) { bar.hidden = true; return; }
-    new IntersectionObserver(function (es) { vis.hero = es[0].isIntersecting || es[0].boundingClientRect.top > 0; upd(); }).observe(heroCta);
-    new IntersectionObserver(function (es) { vis.order = es[0].isIntersecting; upd(); }, { threshold: 0.05 }).observe(order);
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(([entry]) => {
+      $("#sticky-cta").hidden = entry.isIntersecting || state.done;
+    }).observe($("#hero-cta"));
   }
 
 
@@ -734,21 +942,96 @@ import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
   });
   document.addEventListener("click", function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href") === "#") return;
+    if (a.hash === "#commander") {
+      e.preventDefault();
+      if (curOffer().qty === 2 && !state.bags[1]) {
+        $("#duo-error").textContent = "Choisissez la couleur de votre deuxième sac.";
+        $("#duo-colors input:not(:disabled)")?.focus();
+        return;
+      }
+      go("checkout");
+      return;
+    }
     var t = document.getElementById(a.getAttribute("href").slice(1)); if (!t) return;
     e.preventDefault(); t.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    if (t.id === "f-name") t.focus({preventScroll:true});
     if (t.id === "order") { var f = $("#offer-list input:checked") || $("#f-name"); setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) {} }, reduceMotion ? 0 : 450); }
   });
 
   /** Chaque étape d'initialisation est isolée : une erreur ailleurs ne doit jamais empêcher le formulaire de fonctionner. */
   function safe(fn) { try { fn(); } catch (e) { if (window.console) console.error("[zman] init", fn.name, e); } }
   function init() {
-    [applyStatic, initSwatches, initColorCards, initOffer, renderTestimonials, initGallery, initForm, initSticky, initReels, initMoments, initViews].forEach(safe);
+    [applyStatic, initSwatches, initOffer, initGallery, initForm, initSticky, initReels, initMoments, initViews].forEach(safe);
     var q = new URLSearchParams(location.search).get("model");
-    var start = q && byId(q) ? q : "rouge";
+    var start = q && byId(q) ? q : (byId($("#hero").dataset.model) || P[0]).id;
     state.modelId = ""; // force rendu initial
     A.init(); A.track("PageView"); // le Pixel doit être chargé AVANT tout événement
     setModel(start);
+    function closeCheckout() {
+      if (state.submitting) return;
+      history.replaceState(null, "", hashFor("main"));
+      route("main");
+    }
+    $("#close-checkout").addEventListener("click", closeCheckout);
+    $("#view-checkout").addEventListener("cancel", e => { e.preventDefault(); closeCheckout(); });
+    $("#catalog-add")?.addEventListener("click", async () => {
+      const bags = selectedProducts();
+      if (bags.some(bag => bag.stockStatus === "out_of_stock")) return;
+      if (bags.length !== curOffer().qty) {
+        $("#duo-error").textContent = "Choisissez la couleur de votre deuxième sac.";
+        $("#duo-colors input:not(:disabled)")?.focus();
+        return;
+      }
+      const { addToCart, openCart } = await import("../../scripts/cart");
+      for (const bag of bags) addToCart({ id: bag.slug, name: bag.name, price: bag.price, img: bag.thumb });
+      // Le tiroir du panier s'ouvre pour confirmer l'ajout ; le bouton affiche aussi « Ajouté » un instant.
+      openCart();
+      const btn = $("#catalog-add"), label = btn.dataset.label || btn.textContent;
+      btn.dataset.label = label;
+      btn.textContent = "Ajouté ✓";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { btn.textContent = label; }, 1800);
+    });
     A.track("ViewContent", content(byId(start), 1)); // chaque visiteur qui arrive sur la page = ViewContent (une seule fois)
   }
+  /* ---------- Avis : formulaire « Donnez votre avis » (POST /reviews, en attente de validation dans le CMS) ---------- */
+  function initReviewForm() {
+    var form = $("#review-form"); if (!form) return;
+    var ERR = { invalid_author: ["author", "Indiquez votre prénom."], invalid_text: ["text", "Écrivez au moins quelques mots (10 caractères)."], invalid_rating: ["rating", "Choisissez une note."] };
+    function fieldErr(k, msg) {
+      var e = $("#e-rv-" + k); e.textContent = msg || ""; e.hidden = !msg;
+      var input = k === "rating" ? null : $("#rv-" + k); if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+    }
+    form.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      var rating = Number((form.querySelector("input[name=rating]:checked") || {}).value || 0);
+      var author = $("#rv-author").value.trim(), text = $("#rv-text").value.trim(), alert = $("#rv-alert");
+      alert.hidden = true;
+      fieldErr("rating", rating ? "" : ERR.invalid_rating[1]);
+      fieldErr("author", author.length >= 2 ? "" : ERR.invalid_author[1]);
+      fieldErr("text", text.length >= 10 ? "" : ERR.invalid_text[1]);
+      var first = (!rating && form.querySelector("input[name=rating]")) || form.querySelector('[aria-invalid="true"]');
+      if (first) { first.focus(); return; }
+      if (!crmReady) { alert.textContent = "Les avis ne peuvent pas être envoyés en mode démonstration."; alert.hidden = false; return; }
+      var btn = $("#rv-submit"); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Envoi…";
+      try {
+        var res = await fetch(crmUrl("/reviews"), { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
+          body: JSON.stringify({ product: byId(state.modelId).slug, author: author, text: text, rating: rating, website: $("#rv-website").value }) });
+        var body = await res.json().catch(function () { return null; });
+        if (!res.ok) {
+          var known = body && ERR[body.error];
+          if (known) { fieldErr(known[0], known[1]); return; }
+          throw new Error(body && body.error || "server_error");
+        }
+        form.hidden = true; $("#rv-done").hidden = false; $("#rv-done").focus();
+      } catch (e) {
+        alert.textContent = "Votre avis n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.";
+        alert.hidden = false;
+      } finally {
+        btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "Envoyer mon avis";
+      }
+    });
+  }
+  initReviewForm();
   init();
 })();

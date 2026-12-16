@@ -1,0 +1,12 @@
+/* Shared corner treatment for native buttons and links styled as actions. */
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+.btn,
+.btn-outline,
+.btn-ghost,
+.icon-btn {
+  border-radius: 0 !important;
+}

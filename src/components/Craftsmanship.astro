@@ -12,7 +12,7 @@ const details = craft
   ? craft.details.map((d) => ({ src: d.pic.src, srcset: d.pic.srcset as string | undefined, cls: "object-center", w: d.pic.w ?? 1000, h: d.pic.h ?? 1000, label: d.label, alt: d.pic.alt || d.label }))
   : defaults.map((d) => ({ ...d, srcset: undefined as string | undefined }));
 const [lead, ...side] = details;
-const frame = "relative block overflow-hidden rounded-[1.25rem] bg-cream-soft";
+const frame = "relative block overflow-hidden rounded-none bg-cream-soft";
 ---
 {lead && (
 <section class="bg-cream py-20 lg:py-32" aria-labelledby="craft-title">

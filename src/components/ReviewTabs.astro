@@ -1,0 +1,78 @@
+---
+interface Props {
+  id: string;
+  selected?: "text" | "audio";
+}
+const { id, selected = "text" } = Astro.props;
+const tabs = [
+  { format: "text", label: "Avis écrits" },
+  { format: "audio", label: "Avis audio" },
+];
+---
+<div data-review-tabs>
+  <slot name="actions" />
+  <div class="review-tablist" role="tablist" aria-label="Type d’avis">
+    {tabs.map(({ format, label }) => (
+      <button class="review-tab" id={`${id}-${format}-tab`} type="button" role="tab" data-review-tab={format}
+        aria-selected={format === selected ? "true" : "false"} aria-controls={`${id}-${format}-panel`}
+        tabindex={format === selected ? 0 : -1}>{label}</button>
+    ))}
+  </div>
+  <div id={`${id}-text-panel`} role="tabpanel" aria-labelledby={`${id}-text-tab`} data-review-panel="text" tabindex="0" hidden={selected !== "text"}>
+    <slot name="text" />
+  </div>
+  <div id={`${id}-audio-panel`} role="tabpanel" aria-labelledby={`${id}-audio-tab`} data-review-panel="audio" tabindex="0" hidden={selected !== "audio"}>
+    <slot name="audio" />
+  </div>
+</div>
+
+<style>
+  .review-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-bottom: .5rem;
+    border-bottom: 1px solid rgba(169, 132, 64, .4);
+  }
+  .review-tab {
+    min-height: 44px;
+    margin-bottom: -1px;
+    padding: .5rem .25rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--burgundy, #78143a);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+  }
+  .review-tab:hover { border-bottom-color: currentColor; }
+  .review-tab[aria-selected="true"] { border-bottom-color: currentColor; font-weight: 700; }
+  .review-tab:focus-visible, [role="tabpanel"]:focus-visible { outline: 2px solid var(--burgundy, #78143a); outline-offset: 2px; }
+</style>
+
+<script>
+  import { selectReviewTab } from "../lib/review-tabs.js";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-review-tabs]")) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    for (const [index, button] of buttons.entries()) {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-selected") !== "true") selectReviewTab(root, button.dataset.reviewTab);
+      });
+      button.addEventListener("keydown", (event) => {
+        const targets: Record<string, number> = {
+          ArrowLeft: (index + buttons.length - 1) % buttons.length,
+          ArrowRight: (index + 1) % buttons.length,
+          Home: 0,
+          End: buttons.length - 1,
+        };
+        const next = buttons[targets[event.key]];
+        if (!next) return;
+        event.preventDefault();
+        next.click();
+        next.focus();
+      });
+    }
+  }
+</script>
