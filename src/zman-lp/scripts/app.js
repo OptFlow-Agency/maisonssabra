@@ -271,6 +271,7 @@ import { renderShowcase } from "../../lib/product-showcase";
   }
   function updateGalleryUI() {
     var m = byId(state.modelId);
+    $$("#g-track .g-slide").forEach((slide, i) => slide.toggleAttribute("inert", i !== state.slide));
     $$(".g-thumb").forEach(function (b, i) { b.setAttribute("aria-current", i === state.slide ? "true" : "false"); });
     $("#g-count").textContent = (state.slide + 1) + " / " + m.images.length;
     $("#g-prev").disabled = state.slide === 0; $("#g-next").disabled = state.slide === m.images.length - 1;

@@ -35,19 +35,19 @@ section{padding:clamp(44px,9vw,104px) var(--gut)}
 
 /* HERO */
 .hero{padding-top:20px;padding-bottom:40px;display:grid;gap:22px;max-width:1280px;margin:0 auto}
-.g-main{position:relative;background:var(--cream);border-radius:var(--r);overflow:hidden}
 .g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .g-track::-webkit-scrollbar{display:none}
-.g-slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1}
-.g-slide img{width:100%;height:100%;object-fit:contain}
+.g-slide{flex:0 0 100%;scroll-snap-align:center;min-width:0;overflow:hidden}
+/* Only the selected photo sets the carousel height. */
+.g-slide[inert]{contain:size}
+.g-slide :is(img,video){display:block;width:100%;height:auto}
 .g-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(250,246,239,.9);color:var(--espresso);font-size:1.6rem;line-height:1;cursor:pointer;display:none}
 .g-prev{left:10px}.g-next{right:10px}
 .g-viewport{position:relative}
-.g-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--cream)}
-.g-count{white-space:nowrap;background:rgba(42,29,24,.7);color:#fff;font-size:.75rem;padding:3px 10px;border-radius:99px}
+.g-count{position:absolute;top:12px;right:12px;pointer-events:none;white-space:nowrap;background:rgba(42,29,24,.7);color:#fff;font-size:.75rem;padding:3px 10px;border-radius:99px}
 .g-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
-.g-thumb{flex:0 0 64px;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--cream);cursor:pointer}
-.g-thumb img{width:100%;height:100%;object-fit:contain}
+.g-thumb{flex:0 0 64px;width:64px;height:64px;padding:0;border:2px solid transparent;overflow:hidden;background:transparent;cursor:pointer}
+.g-thumb img{display:block;width:100%;height:auto}
 .g-thumb[aria-current="true"]{border-color:var(--burgundy)}
 
 .product-name{font-weight:700;font-size:.95rem;margin:0 0 4px}
@@ -217,7 +217,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy);outline:2px
   .hero-gallery{display:grid;grid-template-columns:76px 1fr;gap:14px;position:sticky;top:12px}
   .g-main{order:2}
   .g-thumbs{order:1;flex-direction:column;margin:0;overflow:visible}
-  .g-thumb{flex:0 0 auto;width:76px;height:76px}
+  .g-thumb{flex:0 0 auto;width:76px;height:auto}
   .g-nav{display:block}
   .finish{grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:36px}
   .finish-b{display:block}
@@ -267,8 +267,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy);outline:2px
 .swatches legend{font-size:.8rem;margin-bottom:6px}
 .sw label{padding:4px 3px 5px}
 @media (max-width:959px){
-  .g-slide{aspect-ratio:8/7}
-  .g-slide img{object-position:50% 50%}
   .site-header{padding-block:6px}
   .hero{padding-top:12px}
   .swatch-list{gap:6px}
@@ -343,9 +341,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy);outline:2px
 .totals div[hidden]{display:none}
 
 /* ===== Élément de confiance (zone à droite du prix) + pastille « Meilleure vente » ===== */
-.best-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(250,246,239,.96);color:var(--burgundy);font:700 .7rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;padding:8px 12px 8px 10px;border-radius:99px;box-shadow:0 2px 10px rgba(42,29,24,.18)}
-.best-badge svg{color:var(--gold);flex:0 0 auto}
-.best-badge[hidden],.trust-proof[hidden],.trust-proof [hidden]{display:none!important}
+.trust-proof[hidden],.trust-proof [hidden]{display:none!important}
 .price-row{justify-content:space-between;align-items:center;gap:10px}
 .trust-proof{display:grid;gap:1px;padding-left:12px;border-left:1.5px solid var(--gold-l);font-size:.74rem;line-height:1.3;color:var(--muted);min-width:0;text-align:left}
 .tp-stars{color:var(--gold);font-size:.92rem;letter-spacing:.03em;white-space:nowrap}
@@ -430,7 +426,7 @@ body[data-view="thanks"]>*:not(#view-thanks):not(script){display:none!important}
 .hero-panel h1{font-size:clamp(38px,4.3vw,64px);line-height:.99}
 .hero-panel h1 em{display:block;font-size:.68em;font-weight:500;margin-top:8px}
 .hero-panel .price{font:600 22px/1.3 var(--label);font-variant-numeric:lining-nums tabular-nums;color:var(--burgundy)}
-.hero-panel .eyebrow,.collection-label,.best-badge{font-size:12px;color:var(--burgundy)}
+.hero-panel .eyebrow,.collection-label{font-size:12px;color:var(--burgundy)}
 #discount{border-radius:99px;background:var(--gold-l);color:var(--espresso);padding:4px 12px;font-weight:700}
 .assurance{font-size:15px;color:var(--burgundy);font-weight:600;margin-bottom:24px}
 .benefits{list-style:none;padding:0;font-size:15px}
@@ -451,7 +447,7 @@ body[data-view="thanks"]>*:not(#view-thanks):not(script){display:none!important}
 .steps ol{padding-left:24px}.steps li{padding:8px}
 .sticky-cta .btn{flex-direction:row;gap:0;font-size:clamp(12px,3.4vw,15px);white-space:nowrap}
 .sticky-cta small{font-size:12px;font-weight:400}
-.g-slide{overflow:hidden}.g-slide.zoomed img{transform:scale(1.8)}
+.g-slide.zoomed img{transform:scale(1.8)}
 [hidden]{display:none!important}
 @media(min-width:768px){.artisan,.parcel{grid-template-columns:1fr 1fr}}
 @media(max-width:767px){
@@ -463,7 +459,6 @@ body[data-view="thanks"]>*:not(#view-thanks):not(script){display:none!important}
 }
 .hero-panel .price-row{justify-content:flex-start;gap:16px}
 .hero-panel .lede{display:block;font-size:14px;line-height:1.55;color:#3a3a3a;max-width:52ch;margin:4px 0 16px;white-space:pre-line}
-.g-slide{min-width:0}.g-slide video{width:100%;height:100%;object-fit:contain}
 .sw[data-out=true] span{text-decoration:line-through}
 .sw[data-out=true] img{opacity:.5}
 .hero-panel .order-head{margin-bottom:16px;container-type:inline-size}
@@ -616,7 +611,7 @@ body:has(.checkout-step[open]){overflow:hidden}
 /* Typographie : Playfair Display (titres) · Inter (texte) · Montserrat (étiquettes & boutons) */
 h1,h2,h3{font-weight:500;letter-spacing:-.005em;line-height:1.15}
 body{font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
-.btn,.cc-btn,.eyebrow,.summary-title,.s-bag,.offer-badge,.moment-no,.sw label,.checkout-step .field label,.checkout-step #submit-btn,.tcar figcaption,#close-checkout,.best-badge,#discount,.announce{font-family:var(--label)}
+.btn,.cc-btn,.eyebrow,.summary-title,.s-bag,.offer-badge,.moment-no,.sw label,.checkout-step .field label,.checkout-step #submit-btn,.tcar figcaption,#close-checkout,#discount,.announce{font-family:var(--label)}
 .hero-panel h1{font-size:clamp(32px,3.8vw,54px);line-height:1.08}
 .hero-panel h1 em{font-size:.6em;font-weight:400;line-height:1.2}
 .checkout-step .order-head h2{font-size:clamp(23px,3.4vw,28px);font-weight:500}
@@ -750,14 +745,11 @@ em,blockquote{font-synthesis:none}
 .pdp-ship li span>span{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--pdp-soft)}
 @media(max-width:420px){.pdp-ship{grid-template-columns:minmax(0,1fr)}}
 
-/* Galerie : coins adoucis, vignettes encadrées */
-.g-main{border-radius:20px;background:#f4f2ef}
 @media(min-width:768px){
-  .hero-gallery .g-thumb{border-radius:14px;border:1.5px solid transparent;background:#f4f2ef;transition:border-color .2s}
+  .hero-gallery .g-thumb{border:1.5px solid transparent;transition:border-color .2s}
   .hero-gallery .g-thumb:hover{border-color:var(--gold-l)}
   .hero-gallery .g-thumb[aria-current="true"]{border-color:#78143a}
 }
-.best-badge{border-radius:99px;padding:8px 14px;box-shadow:0 6px 16px -10px rgba(42,29,24,.35)}
 @media(prefers-reduced-motion:reduce){.pdp-acc-chev,.purchase-actions .btn,.pdp-chip{transition:none}}
 .hero-panel #duo-copy .hero-offers{margin:0}
 .hero-panel #duo-copy .offer-list{margin-bottom:0}
@@ -796,9 +788,7 @@ em,blockquote{font-synthesis:none}
 #avis{scroll-margin-top:16px}
 
 @media (max-width:767px) {
-  .hero-gallery .g-main { margin-inline:calc(-1 * var(--gut)); border-radius:0 }
-  .g-slide { display:grid; align-items:center; aspect-ratio:auto }
-  .g-slide :is(img,video) { display:block; width:100%; height:auto; max-height:82svh; object-fit:contain }
+  .hero-gallery .g-main { margin-inline:calc(-1 * var(--gut)); }
   .hero-panel > .swatches { order:-1 }
   .hero-panel > .pdp-accs { order:1 }
   .hero-panel > .assurance { margin:0 }
@@ -812,7 +802,6 @@ em,blockquote{font-synthesis:none}
 }
 
 /* Product imagery and selection cards use square corners throughout. */
-.g-main, .hero-gallery .g-thumb,
 .sw label, .sw img, .hero-panel .sw label, .hero-panel .sw img,
 .pdp-acc, .pdp-acc summary:focus-visible,
 .finish-img img, .moment img, .story-macro figure, .editorial img,

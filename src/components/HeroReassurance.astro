@@ -14,16 +14,16 @@ const items = [
   { title: "Échange garanti", text: "15 jours sans tracas", icon: icon(RefreshCcw) },
 ];
 ---
-<section aria-label="Les engagements Maison Sabra" class="reassure group/r overflow-hidden border-b border-gold/35 bg-burgundy py-4 lg:py-5">
+<section aria-label="Les engagements Maison Sabra" class="reassure group/r overflow-hidden border-b border-gold/35 bg-card-beige py-4 lg:py-5">
   <div class="reassure-track flex w-max">
     {[0, 1, 2, 3].map((copy) => (
       <ul class="m-0 flex shrink-0 list-none items-center p-0" aria-hidden={copy > 0 ? "true" : undefined}>
         {items.map((item) => (
           <li class="flex shrink-0 items-center gap-3.5 px-10 lg:px-16">
-            <span class="shrink-0 text-rose" set:html={item.icon}></span>
+            <span class="shrink-0 text-rose-dusty" set:html={item.icon}></span>
             <span class="grid gap-0.5">
-              <span class="text-[.75rem] font-semibold tracking-[.14em] whitespace-nowrap text-ivory uppercase">{item.title}</span>
-              <span class="text-[.75rem] font-medium whitespace-nowrap text-ivory/80">{item.text}</span>
+              <span class="text-[.75rem] font-semibold tracking-[.14em] whitespace-nowrap text-burgundy uppercase">{item.title}</span>
+              <span class="text-[.75rem] font-medium whitespace-nowrap text-ink-soft">{item.text}</span>
             </span>
           </li>
         ))}

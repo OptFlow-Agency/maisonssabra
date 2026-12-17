@@ -1,7 +1,12 @@
 ---
-
 import { money } from "../lib/copy.js";
-import { ShieldCheck, Truck, RefreshCcw, MessageCircle, ChevronDown } from "lucide-static";
+import {
+  ShieldCheck,
+  Truck,
+  RefreshCcw,
+  MessageCircle,
+  ChevronDown,
+} from "lucide-static";
 import Details from "./Details.astro";
 import ProductShowcase from "../../components/ProductShowcase.astro";
 import ReviewTabs from "../../components/ReviewTabs.astro";
@@ -12,128 +17,371 @@ import { cmsEnabled, fetchReviews } from "../../lib/cms";
 const { initial, models: P } = Astro.props;
 const first = initial.images[0];
 // Avis du CMS pour ce modèle (approuvés). Aucun : pas de ligne de note ni de carrousel.
-const reviewData = cmsEnabled ? await fetchReviews(initial.slug).catch(() => null) : null;
+const reviewData = cmsEnabled
+  ? await fetchReviews(initial.slug).catch(() => null)
+  : null;
 const rs = reviewStats(reviewData);
 const reviewGroups = groupReviews(rs.reviews);
-const reviewFormat = !reviewGroups.text.length && reviewGroups.audio.length ? "audio" : "text";
+const reviewFormat =
+  !reviewGroups.text.length && reviewGroups.audio.length ? "audio" : "text";
 const [h1a, ...h1rest] = initial.name.split(/\s+[–-]\s+/);
 const h1b = h1rest.join(" – ");
 const desc = descHtml(initial);
 const bladi = initial.collection === "bladi";
 const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span>`;
 ---
+
 <section class="hero" id="hero" data-model={initial.id} aria-labelledby="h1">
-      <div class="hero-gallery" aria-label="Galerie photo du modèle sélectionné">
-        <div class="g-main">
-          <div class="g-viewport">
-            <div class="g-track" id="g-track" tabindex="0" aria-roledescription="carrousel" aria-label="Photos du sac" role="group"><div class="g-slide"><img src={first.src} alt={first.alt} width={first.w} height={first.h} fetchpriority="high" /></div></div>
-            <button class="g-nav g-prev" id="g-prev" type="button" aria-label="Photo précédente">‹</button>
-            <button class="g-nav g-next" id="g-next" type="button" aria-label="Photo suivante">›</button>
+  <div class="hero-gallery" aria-label="Galerie photo du modèle sélectionné">
+    <div class="g-main">
+      <div class="g-viewport">
+        <div
+          class="g-track"
+          id="g-track"
+          tabindex="0"
+          aria-roledescription="carrousel"
+          aria-label="Photos du sac"
+          role="group"
+        >
+          <div class="g-slide">
+            <img
+              src={first.src}
+              alt={first.alt}
+              width={first.w}
+              height={first.h}
+              fetchpriority="high"
+            />
           </div>
-          <div class="g-caption">
-            <span class="best-badge">{initial.collection === "bladi" ? "Fait main au Maroc" : "Atelier de Casablanca"}</span>
-            <div class="g-count" id="g-count" aria-live="polite"></div>
-          </div>
         </div>
-
-        <div class="g-thumbs" id="g-thumbs" role="group" aria-label="Photos du modèle sélectionné">{initial.images.map((im,i)=><button type="button" class="g-thumb" data-i={i} aria-label={`Voir la photo ${i+1}`} aria-current={i===0 ? "true" : "false"}><img src={im.thumb ?? im.src} alt="" width="64" height="64" loading="lazy"/></button>)}</div>
-      </div>
-
-      <div class="hero-panel">
-        <div class="pdp-head">
-          <a class="pdp-chip" href={bladi ? "/collection-bladi" : "/collection-zman"}>{bladi ? "Collection Bladi" : "Collection Z’man"}</a>
-          <a id="rating-link" class="rating-link" href="#tcar" hidden={!rs.count} set:html={ratingHtml(rs)} />
-          <h1 id="h1"><span id="h1-main">{h1a}</span> <em id="h1-sub">{h1b.split("&").map((part, i) => <>{i > 0 && <span class="amp">&amp;</span>}{part}</>)}</em></h1>
-        </div>
-
-        <div class="price-box">
-          <p class="price-row"><strong class="price" id="p-price">{money(initial.price)}</strong><s id="p-ref" hidden={!(initial.referencePrice > initial.price)}>{money(initial.referencePrice)}</s><span id="discount" hidden={!(initial.referencePrice > initial.price)}>−{Math.round(100*(1-initial.price/initial.referencePrice))} %</span></p>
-          <p class="saving" id="saving" hidden={!(initial.referencePrice > initial.price)}>Vous économisez <strong id="saving-amount">{money(initial.referencePrice - initial.price)}</strong></p>
-        </div>
-        <p class="lede" id="lede" hidden={!initial.tagline}>{initial.tagline}</p>
-
-        <fieldset class="swatches">
-          <legend>{bladi ? "Modèle" : "Coloris"} : <strong id="swatch-current"></strong></legend>
-          <div class="swatch-list" id="swatch-list">
-            {P.map((p) => (
-              <div class="sw" data-out={p.stockStatus === "out_of_stock"}>
-                <input type="radio" name="swatch" id={`sw-${p.id}`} value={p.id} aria-label={p.name} />
-                <label for={`sw-${p.id}`}><img src={p.thumb} alt="" width="80" height="80" loading="lazy" /><span>{p.colorLabel}</span></label>
-              </div>
-            ))}
-          </div>
-        </fieldset>
-        <div id="duo-copy" hidden>
-          <div class="order-head">
-            <h2>Réservez votre pièce unique.</h2>
-            <p class="muted">Choisissez votre offre et vos couleurs, renseignez vos coordonnées et recevez votre commande avec paiement à la livraison.</p>
-          </div>
-          <!-- Offer cards (rendered by app.js, mirrored with the order form's offer radios). The duo's code is applied silently. -->
-          <fieldset class="offer-set hero-offers">
-            <legend>1. Choisissez votre offre</legend>
-            <div class="offer-list" id="hero-offer-list"></div>
-          </fieldset>
-          <fieldset id="duo-colors" class="swatches" hidden>
-            <legend>Sac 2 : choisissez {bladi ? "son modèle" : "sa couleur"} <strong id="duo-color-name"></strong></legend>
-            <div class="swatch-list">
-              {P.map(p => <div class="sw" data-out={p.stockStatus === "out_of_stock"}>
-                <input type="radio" name="duo-color" id={`duo-${p.id}`} value={p.id} disabled={p.stockStatus === "out_of_stock"} />
-                <label for={`duo-${p.id}`}><img src={p.thumb} alt="" width="80" height="80" loading="lazy" /><span>{p.colorLabel}</span></label>
-              </div>)}
-            </div>
-            <p id="duo-error" role="status"></p>
-          </fieldset>
-        </div>
-        <p id="stock-note" role="status"></p>
-        <p id="promo-end" hidden></p>
-        <div class="purchase-actions">
-          <a class="btn btn-primary" id="hero-cta" href="#commander" data-cta="hero" aria-haspopup="dialog" aria-controls="view-checkout">Commander directement</a>
-          <button type="button" class="btn btn-ghost" id="catalog-add">Ajouter au panier</button>
-        </div>
-        <p class="assurance"><span aria-hidden="true" set:html={Truck} />Livraison gratuite · Payez à la réception, après inspection</p>
-        <ProductShowcase showcase={initial.showcase} compact />
-
-        <div class="tcar" id="tcar" role="group" aria-label="Avis clientes" hidden={!rs.count}>
-          <ReviewTabs id="tcar" selected={reviewFormat}>
-            <div slot="actions" class="tcar-nav">
-              <a class="tcar-write" href="#avis" data-write-review>Donner mon avis</a>
-              <button type="button" id="tcar-prev" aria-label="Avis précédent" aria-controls={`tcar-track-${reviewFormat}`} hidden={reviewGroups[reviewFormat].length < 2}>‹</button>
-              <button type="button" id="tcar-next" aria-label="Avis suivant" aria-controls={`tcar-track-${reviewFormat}`} hidden={reviewGroups[reviewFormat].length < 2}>›</button>
-            </div>
-            <Fragment slot="text">
-              <ul class="tcar-track" id="tcar-track-text" set:html={slidesHtml(reviewGroups.text, "text")} />
-              <p class="tcar-empty" hidden={!!reviewGroups.text.length}>Aucun avis écrit pour ce modèle.</p>
-            </Fragment>
-            <Fragment slot="audio">
-              <ul class="tcar-track" id="tcar-track-audio" set:html={slidesHtml(reviewGroups.audio, "audio")} />
-              <p class="tcar-empty" hidden={!!reviewGroups.audio.length}>Aucun avis audio pour ce modèle.</p>
-            </Fragment>
-          </ReviewTabs>
-        </div>
-        <div class="pdp-accs">
-          <details class="pdp-acc" id="acc-desc" open hidden={!desc && !initial.benefits.length}>
-            <summary>Description<Fragment set:html={chev} /></summary>
-            <div class="pdp-desc" id="d-desc" hidden={!desc} set:html={desc} />
-            <ul class="benefits" id="benefits" hidden={!initial.benefits.length}>{initial.benefits.map((b)=><li><span class="b-icon" set:html={b.icon} /><span><strong>{b.title}</strong>{b.description ? <span class="b-desc">{b.description}</span> : null}</span></li>)}</ul>
-          </details>
-          <Details initial={initial} />
-          <details class="pdp-acc">
-            <summary>Livraison et retours<Fragment set:html={chev} /></summary>
-            <ul class="pdp-ship">
-              {[[ShieldCheck,"Payez après inspection","Ouvrez, vérifiez, puis payez. Zéro risque."],[Truck,"Livraison gratuite","Partout au Maroc, expédiée sous 48h."],[RefreshCcw,"Retour & échange sous 3 jours","Un souci ? Nous trouvons une solution simple."],[MessageCircle,"Conciergerie WhatsApp 7j/7","Une question avant de commander ? Une vraie personne vous répond."]].map(([icon,title,body])=><li><span class="pdp-ship-icon" aria-hidden="true" set:html={icon} /><span><strong>{title}</strong><span>{body}</span></span></li>)}
-            </ul>
-          </details>
+        <button
+          class="g-nav g-prev"
+          id="g-prev"
+          type="button"
+          aria-label="Photo précédente"
+        >
+          ‹
+        </button>
+        <button
+          class="g-nav g-next"
+          id="g-next"
+          type="button"
+          aria-label="Photo suivante"
+        >
+          ›
+        </button>
+        <div class="g-count" id="g-count" aria-live="polite">
+          1 / {initial.images.length}
         </div>
       </div>
+    </div>
+
+    <div
+      class="g-thumbs"
+      id="g-thumbs"
+      role="group"
+      aria-label="Photos du modèle sélectionné"
+    >
+      {initial.images.map((im, i) => (
+        <button
+          type="button"
+          class="g-thumb"
+          data-i={i}
+          aria-label={`Voir la photo ${i + 1}`}
+          aria-current={i === 0 ? "true" : "false"}
+        >
+          <img
+            src={im.thumb ?? im.src}
+            alt=""
+            width="64"
+            height="64"
+            loading="lazy"
+          />
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    <div class="pdp-head">
+      <a
+        class="pdp-chip"
+        href={bladi ? "/collection-bladi" : "/collection-zman"}
+      >
+        {bladi ? "Collection Bladi" : "Collection Z’man"}
+      </a>
+      <a
+        id="rating-link"
+        class="rating-link"
+        href="#tcar"
+        hidden={!rs.count}
+        set:html={ratingHtml(rs)}
+      />
+      <h1 id="h1">
+        <span id="h1-main">{h1a}</span>{" "}
+        <em id="h1-sub">
+          {h1b.split("&").map((part, i) => (
+            <>
+              {i > 0 && <span class="amp">&amp;</span>}
+              {part}
+            </>
+          ))}
+        </em>
+      </h1>
+    </div>
+
+    <div class="price-box">
+      <p class="price-row">
+        <strong class="price" id="p-price">
+          {money(initial.price)}
+        </strong>
+        <s id="p-ref" hidden={!(initial.referencePrice > initial.price)}>
+          {money(initial.referencePrice)}
+        </s>
+        <span id="discount" hidden={!(initial.referencePrice > initial.price)}>
+          −{Math.round(100 * (1 - initial.price / initial.referencePrice))} %
+        </span>
+      </p>
+      <p
+        class="saving"
+        id="saving"
+        hidden={!(initial.referencePrice > initial.price)}
+      >
+        Vous économisez{" "}
+        <strong id="saving-amount">
+          {money(initial.referencePrice - initial.price)}
+        </strong>
+      </p>
+    </div>
+    <p class="lede" id="lede" hidden={!initial.tagline}>
+      {initial.tagline}
+    </p>
+
+    <fieldset class="swatches">
+      <legend>
+        {bladi ? "Modèle" : "Coloris"} : <strong id="swatch-current"></strong>
+      </legend>
+      <div class="swatch-list" id="swatch-list">
+        {P.map((p) => (
+          <div class="sw" data-out={p.stockStatus === "out_of_stock"}>
+            <input
+              type="radio"
+              name="swatch"
+              id={`sw-${p.id}`}
+              value={p.id}
+              aria-label={p.name}
+            />
+            <label for={`sw-${p.id}`}>
+              <img src={p.thumb} alt="" width="80" height="80" loading="lazy" />
+              <span>{p.colorLabel}</span>
+            </label>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+    <div id="duo-copy" hidden>
+      <div class="order-head">
+        <h2>Réservez votre pièce unique.</h2>
+      </div>
+      <!-- Offer cards (rendered by app.js, mirrored with the order form's offer radios). The duo's code is applied silently. -->
+      <fieldset class="offer-set hero-offers">
+        <legend>1. Choisissez votre offre</legend>
+        <div class="offer-list" id="hero-offer-list"></div>
+      </fieldset>
+      <fieldset id="duo-colors" class="swatches" hidden>
+        <legend>
+          Sac 2 : choisissez {bladi ? "son modèle" : "sa couleur"}{" "}
+          <strong id="duo-color-name"></strong>
+        </legend>
+        <div class="swatch-list">
+          {P.map((p) => (
+            <div class="sw" data-out={p.stockStatus === "out_of_stock"}>
+              <input
+                type="radio"
+                name="duo-color"
+                id={`duo-${p.id}`}
+                value={p.id}
+                disabled={p.stockStatus === "out_of_stock"}
+              />
+              <label for={`duo-${p.id}`}>
+                <img
+                  src={p.thumb}
+                  alt=""
+                  width="80"
+                  height="80"
+                  loading="lazy"
+                />
+                <span>{p.colorLabel}</span>
+              </label>
+            </div>
+          ))}
+        </div>
+        <p id="duo-error" role="status"></p>
+      </fieldset>
+    </div>
+    <p id="stock-note" role="status"></p>
+    <p id="promo-end" hidden></p>
+    <div class="purchase-actions">
+      <a
+        class="btn btn-primary"
+        id="hero-cta"
+        href="#commander"
+        data-cta="hero"
+        aria-haspopup="dialog"
+        aria-controls="view-checkout"
+      >
+        Commander directement
+      </a>
+      <button type="button" class="btn btn-ghost" id="catalog-add">
+        Ajouter au panier
+      </button>
+    </div>
+    <p class="assurance">
+      <span aria-hidden="true" set:html={ShieldCheck} />
+      Payez à la réception, après inspection
+    </p>
+    <ProductShowcase showcase={initial.showcase} compact />
+
+    <div
+      class="tcar"
+      id="tcar"
+      role="group"
+      aria-label="Avis clientes"
+      hidden={!rs.count}
+    >
+      <ReviewTabs id="tcar" selected={reviewFormat}>
+        <div slot="actions" class="tcar-nav">
+          <a class="tcar-write" href="#avis" data-write-review>
+            Donner mon avis
+          </a>
+          <button
+            type="button"
+            id="tcar-prev"
+            aria-label="Avis précédent"
+            aria-controls={`tcar-track-${reviewFormat}`}
+            hidden={reviewGroups[reviewFormat].length < 2}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            id="tcar-next"
+            aria-label="Avis suivant"
+            aria-controls={`tcar-track-${reviewFormat}`}
+            hidden={reviewGroups[reviewFormat].length < 2}
+          >
+            ›
+          </button>
+        </div>
+        <Fragment slot="text">
+          <ul
+            class="tcar-track"
+            id="tcar-track-text"
+            set:html={slidesHtml(reviewGroups.text, "text")}
+          />
+          <p class="tcar-empty" hidden={!!reviewGroups.text.length}>
+            Aucun avis écrit pour ce modèle.
+          </p>
+        </Fragment>
+        <Fragment slot="audio">
+          <ul
+            class="tcar-track"
+            id="tcar-track-audio"
+            set:html={slidesHtml(reviewGroups.audio, "audio")}
+          />
+          <p class="tcar-empty" hidden={!!reviewGroups.audio.length}>
+            Aucun avis audio pour ce modèle.
+          </p>
+        </Fragment>
+      </ReviewTabs>
+    </div>
+    <div class="pdp-accs">
+      <details
+        class="pdp-acc"
+        id="acc-desc"
+        open
+        hidden={!desc && !initial.benefits.length}
+      >
+        <summary>
+          Description
+          <Fragment set:html={chev} />
+        </summary>
+        <div class="pdp-desc" id="d-desc" hidden={!desc} set:html={desc} />
+        <ul class="benefits" id="benefits" hidden={!initial.benefits.length}>
+          {initial.benefits.map((b) => (
+            <li>
+              <span class="b-icon" set:html={b.icon} />
+              <span>
+                <strong>{b.title}</strong>
+                {b.description ? (
+                  <span class="b-desc">{b.description}</span>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <Details initial={initial} />
+      <details class="pdp-acc">
+        <summary>
+          Livraison et retours
+          <Fragment set:html={chev} />
+        </summary>
+        <ul class="pdp-ship">
+          {[
+            [
+              ShieldCheck,
+              "Payez après inspection",
+              "Ouvrez, vérifiez, puis payez. Zéro risque.",
+            ],
+            [
+              Truck,
+              "Livraison gratuite",
+              "Partout au Maroc, expédiée sous 48h.",
+            ],
+            [
+              RefreshCcw,
+              "Retour & échange sous 3 jours",
+              "Un souci ? Nous trouvons une solution simple.",
+            ],
+            [
+              MessageCircle,
+              "Conciergerie WhatsApp 7j/7",
+              "Une question avant de commander ? Une vraie personne vous répond.",
+            ],
+          ].map(([icon, title, body]) => (
+            <li>
+              <span class="pdp-ship-icon" aria-hidden="true" set:html={icon} />
+              <span>
+                <strong>{title}</strong>
+                <span>{body}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  </div>
 </section>
 <script>
   // « Donner mon avis » : descend au formulaire et place le focus sur la note.
-  document.querySelector<HTMLAnchorElement>("[data-write-review]")?.addEventListener("click", (e) => {
-    const form = document.getElementById("avis"); if (!form) return;
-    e.preventDefault();
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    form.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-    history.replaceState(null, "", "#avis");
-    setTimeout(() => document.querySelector<HTMLInputElement>("#review-form input[name=rating]")?.focus({ preventScroll: true }), smooth ? 600 : 0);
-  });
+  document
+    .querySelector<HTMLAnchorElement>("[data-write-review]")
+    ?.addEventListener("click", (e) => {
+      const form = document.getElementById("avis");
+      if (!form) return;
+      e.preventDefault();
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      form.scrollIntoView({
+        behavior: smooth ? "smooth" : "auto",
+        block: "start",
+      });
+      history.replaceState(null, "", "#avis");
+      setTimeout(
+        () =>
+          document
+            .querySelector<HTMLInputElement>("#review-form input[name=rating]")
+            ?.focus({ preventScroll: true }),
+        smooth ? 600 : 0,
+      );
+    });
 </script>
