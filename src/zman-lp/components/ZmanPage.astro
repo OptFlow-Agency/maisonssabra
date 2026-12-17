@@ -8,7 +8,6 @@ import SiteFooter from "./SiteFooter.astro";
 import StickyCta from "./StickyCta.astro";
 import UpsellView from "./UpsellView.astro";
 import ThanksView from "./ThanksView.astro";
-import { shipLong } from "../lib/copy.js";
 import { loadCollection, type collectionModels } from "../data/products.js";
 import { loadBundles } from "../../lib/offer";
 import { variant } from "../../data/products";
@@ -34,6 +33,7 @@ const models = catalog ? products.flatMap(model => {
 const initial = models.find(p => p.id === (modelId ?? "rouge")) ?? models[0];
 // Cartes d’offre pilotées par le CRM (Ventes → Offres, type « Bundle ») : titre, textes, badge, pourcentage, ordre.
 const crmOffers = await loadBundles();
+const announcement = "Chaque sac est une pièce unique - Inspiré de l'artisanat marocain, porté par les femmes qui refusent l'ordinaire";
 ---
 <Layout initial={initial} models={models} productRoute={!!modelId}>
   <a class="skip" href="#hero">Aller au contenu</a>
@@ -42,7 +42,13 @@ const crmOffers = await loadBundles();
     MODE DÉMONSTRATION — aucune commande n’est enregistrée tant que les variables <code>PUBLIC_CRM_*</code> ne sont pas configurées.
   </div>
 
-  <div class="announce" role="note"><span>{shipLong}</span></div>
+  <div class="announce" role="note">
+    <div class="announce-track">
+      {Array.from({ length: 6 }, (_, i) => (
+        <span aria-hidden={i ? "true" : undefined}>{announcement}</span>
+      ))}
+    </div>
+  </div>
 
   <header class="site-header">
     <a class="brand" href="/" aria-label="Maison Sabra — accueil du site officiel">
