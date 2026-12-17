@@ -6,7 +6,7 @@ import type { CmsCraftsmanship, CmsShowcase } from "../lib/cms";
 import { addToCart } from "./cart";
 import { fmtMad, loadBags, loadOffer, loadPromos, minUnits, qualifies, verify, type Offer, type Promo, type Verdict } from "../lib/offer";
 import { fetchReviews, type CmsReview, type CmsReviews } from "../lib/cms";
-import { groupReviews, showAvailableReviewTab } from "../lib/review-tabs.js";
+import { defaultReviewTab, groupReviews, selectReviewTab } from "../lib/review-tabs.js";
 import { tone } from "../data/products";
 import type { Product } from "../data/products";
 import { whatsappLink } from "../data/site";
@@ -313,7 +313,7 @@ function init(root: HTMLElement) {
       $(`[data-reviews-list="${format}"]`).replaceChildren(...reviews.map((review) => reviewCard(review, format)));
       $(`[data-reviews-empty="${format}"]`).hidden = reviews.length > 0;
     }
-    if (groups.text.length || groups.audio.length) showAvailableReviewTab($("[data-review-tabs]"), groups);
+    if (groups.text.length || groups.audio.length) selectReviewTab($("[data-review-tabs]"), defaultReviewTab);
   }
   function reviewCard(rv: CmsReview, format: string) {
     const li = mk("li", "grid content-start gap-3 border border-gold/40 bg-white/60 p-5");

@@ -8,7 +8,7 @@ import { crmReady, placeOrder, checkPromos } from "../lib/crm.js";
 import { freeShip, shipFrag, noDot, esc, waHref } from "../lib/copy.js";
 import { specsHtml, descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
-import { groupReviews, showAvailableReviewTab } from "../../lib/review-tabs.js";
+import { defaultReviewTab, groupReviews, selectReviewTab } from "../../lib/review-tabs.js";
 import { renderShowcase } from "../../lib/product-showcase";
 
 (function () {
@@ -264,7 +264,7 @@ import { renderShowcase } from "../../lib/product-showcase";
         }
       }
       show(true);
-      showAvailableReviewTab(reviewTabs, groups);
+      selectReviewTab(reviewTabs, defaultReviewTab);
     } catch {
       if (request === reviewRequest) show(false);
     }

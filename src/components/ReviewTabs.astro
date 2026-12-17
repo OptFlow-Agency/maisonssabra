@@ -1,12 +1,13 @@
 ---
+import { defaultReviewTab } from "../lib/review-tabs.js";
 interface Props {
   id: string;
   selected?: "text" | "audio";
 }
-const { id, selected = "text" } = Astro.props;
+const { id, selected = defaultReviewTab } = Astro.props;
 const tabs = [
-  { format: "text", label: "Avis écrits" },
   { format: "audio", label: "Avis audio" },
+  { format: "text", label: "Avis écrits" },
 ];
 ---
 <div data-review-tabs>
@@ -18,15 +19,19 @@ const tabs = [
         tabindex={format === selected ? 0 : -1}>{label}</button>
     ))}
   </div>
-  <div id={`${id}-text-panel`} role="tabpanel" aria-labelledby={`${id}-text-tab`} data-review-panel="text" tabindex="0" hidden={selected !== "text"}>
-    <slot name="text" />
-  </div>
-  <div id={`${id}-audio-panel`} role="tabpanel" aria-labelledby={`${id}-audio-tab`} data-review-panel="audio" tabindex="0" hidden={selected !== "audio"}>
-    <slot name="audio" />
+  <div class="review-panels">
+    <slot name="controls" />
+    <div id={`${id}-text-panel`} role="tabpanel" aria-labelledby={`${id}-text-tab`} data-review-panel="text" tabindex="0" hidden={selected !== "text"}>
+      <slot name="text" />
+    </div>
+    <div id={`${id}-audio-panel`} role="tabpanel" aria-labelledby={`${id}-audio-tab`} data-review-panel="audio" tabindex="0" hidden={selected !== "audio"}>
+      <slot name="audio" />
+    </div>
   </div>
 </div>
 
 <style>
+  .review-panels { position: relative; }
   .review-tablist {
     display: flex;
     flex-wrap: wrap;

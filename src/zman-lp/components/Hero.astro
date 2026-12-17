@@ -12,7 +12,7 @@ import ProductShowcase from "../../components/ProductShowcase.astro";
 import ReviewTabs from "../../components/ReviewTabs.astro";
 import { descHtml } from "../lib/details.js";
 import { reviewStats, ratingHtml, slidesHtml } from "../lib/reviews.js";
-import { groupReviews } from "../../lib/review-tabs.js";
+import { defaultReviewTab, groupReviews } from "../../lib/review-tabs.js";
 import { cmsEnabled, fetchReviews } from "../../lib/cms";
 const { initial, models: P } = Astro.props;
 const first = initial.images[0];
@@ -22,8 +22,6 @@ const reviewData = cmsEnabled
   : null;
 const rs = reviewStats(reviewData);
 const reviewGroups = groupReviews(rs.reviews);
-const reviewFormat =
-  !reviewGroups.text.length && reviewGroups.audio.length ? "audio" : "text";
 const [h1a, ...h1rest] = initial.name.split(/\s+[–-]\s+/);
 const h1b = h1rest.join(" – ");
 const desc = descHtml(initial);
@@ -248,28 +246,28 @@ const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span
       aria-label="Avis clientes"
       hidden={!rs.count}
     >
-      <ReviewTabs id="tcar" selected={reviewFormat}>
-        <div slot="actions" class="tcar-nav">
-          <a class="tcar-write" href="#avis" data-write-review>
-            Donner mon avis
-          </a>
+      <ReviewTabs id="tcar">
+        <a slot="actions" class="tcar-write" href="#avis" data-write-review>
+          Donner mon avis
+        </a>
+        <div slot="controls" class="carousel-controls">
           <button
             type="button"
             id="tcar-prev"
             aria-label="Avis précédent"
-            aria-controls={`tcar-track-${reviewFormat}`}
-            hidden={reviewGroups[reviewFormat].length < 2}
+            aria-controls={`tcar-track-${defaultReviewTab}`}
+            hidden={reviewGroups[defaultReviewTab].length < 2}
           >
-            ‹
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>
           </button>
           <button
             type="button"
             id="tcar-next"
             aria-label="Avis suivant"
-            aria-controls={`tcar-track-${reviewFormat}`}
-            hidden={reviewGroups[reviewFormat].length < 2}
+            aria-controls={`tcar-track-${defaultReviewTab}`}
+            hidden={reviewGroups[defaultReviewTab].length < 2}
           >
-            ›
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
           </button>
         </div>
         <Fragment slot="text">

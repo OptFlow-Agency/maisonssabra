@@ -1,22 +1,24 @@
 ---
 import type { CmsShowcase } from '../lib/cms';
-import { showcaseHeading, showcaseItemsHtml } from '../lib/product-showcase';
+import { showcaseTitle, showcaseItemsHtml } from '../lib/product-showcase';
 import '../styles/product-showcase.css';
 interface Props { showcase?: CmsShowcase | null; compact?: boolean }
 const { showcase, compact = false } = Astro.props;
 ---
 <section class:list={["product-showcase", compact && "product-showcase--compact"]} data-product-showcase hidden={!showcase?.items?.length} aria-labelledby="showcase-heading">
-  <div class="showcase-header">
-    <div>
-      <h2 id="showcase-heading" data-showcase-heading hidden>{showcase?.heading || showcaseHeading}</h2>
-      <p data-showcase-intro hidden={!showcase?.introduction}>{showcase?.introduction}</p>
+  <h2 id="showcase-heading" data-showcase-heading>{showcaseTitle(showcase)}</h2>
+  <p data-showcase-intro hidden={!showcase?.introduction}>{showcase?.introduction}</p>
+  <div class="showcase-carousel">
+    <div class="carousel-controls" data-showcase-controls hidden>
+      <button type="button" data-showcase-prev aria-label="Médias précédents" aria-controls="showcase-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg></button>
+      <button type="button" data-showcase-next aria-label="Médias suivants" aria-controls="showcase-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
     </div>
-    <div class="showcase-controls" data-showcase-controls hidden>
-      <button type="button" data-showcase-prev aria-label="Médias précédents" aria-controls="showcase-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12" /></svg></button>
-      <button type="button" data-showcase-next aria-label="Médias suivants" aria-controls="showcase-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 6 6 6-6 6M16 12H4" /></svg></button>
-    </div>
+    <ul class="showcase-track" id="showcase-track" data-showcase-track aria-label="Images et vidéos du produit" set:html={showcaseItemsHtml(showcase)} />
   </div>
-  <ul class="showcase-track" id="showcase-track" data-showcase-track aria-label="Images et vidéos du produit" set:html={showcaseItemsHtml(showcase)} />
+  <dialog class="showcase-player" aria-label="Vidéo du produit">
+    <button type="button" aria-label="Fermer la vidéo">×</button>
+    <video controls playsinline></video>
+  </dialog>
 </section>
 <script>
   import { initShowcase } from '../lib/product-showcase';

@@ -1,3 +1,5 @@
+export const defaultReviewTab = "audio";
+
 export function groupReviews(reviews) {
   return {
     text: reviews.filter((review) => review.text?.trim()),
@@ -20,10 +22,4 @@ export function selectReviewTab(root, format) {
     }
   }
   root.dispatchEvent(new Event("review-tab-change"));
-}
-
-export function showAvailableReviewTab(root, groups) {
-  const selected = root.querySelector('[aria-selected="true"]').dataset.reviewTab;
-  const format = groups[selected].length ? selected : groups.text.length ? "text" : "audio";
-  selectReviewTab(root, format);
 }
