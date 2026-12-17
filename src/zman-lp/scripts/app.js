@@ -931,6 +931,7 @@ import { renderShowcase } from "../../lib/product-showcase";
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) { var v = e.target; if (!v.paused) v.pause(); } }); }, { threshold: 0.25 });
       vids.forEach(function (v) { io.observe(v); });
     }
+    if (cards.length < 2) return;
     function step() { var c = cards[0]; return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || 0) : 0; }
     function current() { return Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / Math.max(1, step())))); }
     function ui() {

@@ -1,16 +1,16 @@
-# Graph Report - maisonsabra  (2026-11-30)
+# Graph Report - maisonsabra  (2026-12-16)
 
 ## Corpus Check
-- 116 files · ~626,940 words
+- 128 files · ~632,861 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 580 nodes · 1322 edges · 28 communities (25 shown, 3 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.71)
+- 642 nodes · 1455 edges · 32 communities (28 shown, 4 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 72 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `43d3e9e9`
+- Built from commit: `76b0d6c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,120 +23,141 @@
 - [[_COMMUNITY_dependencies|dependencies]]
 - [[_COMMUNITY_home.ts|home.ts]]
 - [[_COMMUNITY_index.astro|index.astro]]
+- [[_COMMUNITY_..componentsCollectionsShowcase.astro|../components/CollectionsShowcase.astro]]
 - [[_COMMUNITY_crm.js|crm.js]]
 - [[_COMMUNITY_logic.js|logic.js]]
 - [[_COMMUNITY_events.js|events.js]]
 - [[_COMMUNITY_Maison Sabra design reference|Maison Sabra design reference]]
+- [[_COMMUNITY_perf.mjs|perf.mjs]]
+- [[_COMMUNITY_perf-api.mjs|perf-api.mjs]]
 - [[_COMMUNITY_.Base.astro|./Base.astro]]
 - [[_COMMUNITY_Astro Starter Kit Minimal|Astro Starter Kit: Minimal]]
 - [[_COMMUNITY_tsconfig.json|tsconfig.json]]
 - [[_COMMUNITY_AGENTS|AGENTS.md]]
 - [[_COMMUNITY_films.ts|films.ts]]
+- [[_COMMUNITY_astro.config.mjs|astro.config.mjs]]
+- [[_COMMUNITY_review-audio.ts|review-audio.ts]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `$()` - 36 edges
-2. `../../components/ProductView.astro` - 33 edges
-3. `../../layouts/Page.astro` - 20 edges
-4. `refreshOffer()` - 19 edges
-5. `init()` - 19 edges
-6. `./Hero.astro` - 18 edges
-7. `init()` - 17 edges
-8. `render()` - 15 edges
-9. `esc()` - 15 edges
-10. `./Base.astro` - 14 edges
+1. `$()` - 37 edges
+2. `../../components/ProductView.astro` - 35 edges
+3. `init()` - 21 edges
+4. `../../layouts/Page.astro` - 20 edges
+5. `./Hero.astro` - 20 edges
+6. `refreshOffer()` - 19 edges
+7. `init()` - 19 edges
+8. `./Base.astro` - 16 edges
+9. `loadStoreConfig()` - 15 edges
+10. `render()` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `init()` --calls--> `openCart()`  [INFERRED]
   src/zman-lp/scripts/app.js → src/scripts/cart.ts
+- `squareVariants()` --indirect_call--> `size()`  [INFERRED]
+  src/scripts/admin/images.ts → src/data/icons.ts
 - `initMoments()` --calls--> `fallback`  [INFERRED]
   src/zman-lp/scripts/app.js → src/data/products.ts
 - `init()` --indirect_call--> `variant()`  [INFERRED]
   src/scripts/pdp.ts → src/data/products.ts
-- `loadHome()` --indirect_call--> `fromCms()`  [INFERRED]
-  src/lib/home.ts → src/lib/catalog.ts
-- `loadBags()` --indirect_call--> `fromCms()`  [INFERRED]
-  src/lib/offer.ts → src/lib/catalog.ts
+- `showcaseItemsHtml()` --indirect_call--> `url()`  [INFERRED]
+  src/lib/product-showcase.ts → src/lib/store.ts
 
 ## Import Cycles
 - 1-file cycle: `src/scripts/cart.ts -> src/scripts/cart.ts`
 
-## Communities (28 total, 3 thin omitted)
+## Communities (32 total, 4 thin omitted)
 
 ### Community 0 - "app.js"
 Cohesion: 0.07
-Nodes (88): $(), esc(), noDot(), analytics, videosHtml(), acceptUpsell(), alertBox(), applyStatic() (+80 more)
+Nodes (92): $(), esc(), noDot(), analytics, videosHtml(), acceptUpsell(), alertBox(), applyStatic() (+84 more)
 
 ### Community 1 - "cart.ts"
-Cohesion: 0.06
-Nodes (62): tone(), CartItem, checkPromo(), CmsOffer, CmsPromo, CmsReviews, fetchOffers(), fetchProducts() (+54 more)
+Cohesion: 0.07
+Nodes (53): fallback, CartItem, CmsCraftsmanship, CmsOffer, CmsPromo, CmsReview, CmsReviews, fetchPromos() (+45 more)
 
 ### Community 2 - "cms.ts"
 Cohesion: 0.06
-Nodes (54): ../components/Testimonials.astro, CollectionCard, collections, BASE, cached(), CmsCollection, CmsError, CmsFaq (+46 more)
+Nodes (57): ../components/Testimonials.astro, CollectionCard, collections, BASE, cached(), checkPromo(), CmsCollection, CmsError (+49 more)
 
 ### Community 3 - "copy.js"
-Cohesion: 0.08
-Nodes (40): @fontsource-variable/montserrat/index.css, @fontsource/cormorant-garamond/latin-500.css, @fontsource/cormorant-garamond/latin-500-italic.css, @fontsource/cormorant-garamond/latin-600.css, benefitIcon(), icons, ./OrderForm.astro, ./SiteFooter.astro (+32 more)
+Cohesion: 0.07
+Nodes (38): @fontsource-variable/montserrat/index.css, @fontsource/cormorant-garamond/latin-500.css, @fontsource/cormorant-garamond/latin-500-italic.css, @fontsource/cormorant-garamond/latin-600.css, ./OrderForm.astro, ./SiteFooter.astro, ./StickyCta.astro, ./ThanksView.astro (+30 more)
 
 ### Community 4 - "Layout.astro"
 Cohesion: 0.07
-Nodes (43): size(), checkAdmin(), guard(), pathOf(), removeImage(), SIZES, squareVariants(), uploadImage() (+35 more)
+Nodes (42): checkAdmin(), guard(), pathOf(), removeImage(), SIZES, squareVariants(), uploadImage(), boxes() (+34 more)
 
 ### Community 5 - "dependencies"
-Cohesion: 0.08
-Nodes (23): dependencies, astro, @astrojs/vercel, @fontsource/cormorant-garamond, @fontsource-variable/inter, @fontsource-variable/jost, @fontsource-variable/montserrat, @fontsource-variable/playfair-display (+15 more)
+Cohesion: 0.07
+Nodes (26): dependencies, astro, @astrojs/vercel, @fontsource/cormorant-garamond, @fontsource-variable/inter, @fontsource-variable/jost, @fontsource-variable/montserrat, @fontsource-variable/playfair-display (+18 more)
 
 ### Community 7 - "index.astro"
 Cohesion: 0.06
-Nodes (53): ../components/BrandFilms.astro, ./Breadcrumbs.astro, ../components/CollectionsShowcase.astro, atar, bladi, tiles, zman, ../components/CollectionView.astro (+45 more)
+Nodes (57): ../components/BrandFilms.astro, ./Breadcrumbs.astro, ../components/CollectionView.astro, ../components/CuratedProducts.astro, ../components/Founder.astro, ../components/Instagram.astro, ./ProductCard.astro, ../../components/ProductView.astro (+49 more)
+
+### Community 8 - "../components/CollectionsShowcase.astro"
+Cohesion: 0.17
+Nodes (7): ../components/CollectionsShowcase.astro, atar, bladi, tiles, zman, ../components/Heritage.astro, ../lib/home
 
 ### Community 9 - "crm.js"
-Cohesion: 0.32
-Nodes (10): BASE, crmErrorCode(), crmPost(), crmUrl(), TENANT, attribution(), checkPromo(), placeOrder() (+2 more)
+Cohesion: 0.13
+Nodes (25): benefitIcon(), icons, size(), BASE, crmErrorCode(), crmPost(), crmUrl(), TENANT (+17 more)
 
 ### Community 10 - "logic.js"
-Cohesion: 0.20
-Nodes (9): clampQty(), computeOrder(), computeTotal(), formatPhoneDisplay(), isValidMoroccanPhone(), MSG, normalizePhone(), toE164() (+1 more)
+Cohesion: 0.29
+Nodes (9): ../../components/ProductShowcase.astro, CmsShowcase, controllers, esc(), initShowcase(), renderShowcase(), showcaseItemsHtml(), ../lib/product-showcase (+1 more)
 
 ### Community 11 - "events.js"
-Cohesion: 0.16
-Nodes (18): ../components/HeroReassurance.astro, items, ./Details.astro, specs, ./Hero.astro, descHtml(), esc(), specRows() (+10 more)
+Cohesion: 0.12
+Nodes (24): lucide-static, ../components/HeroReassurance.astro, items, ../../components/ReviewTabs.astro, tabs, groupReviews(), selectReviewTab(), showAvailableReviewTab() (+16 more)
 
 ### Community 12 - "Maison Sabra design reference"
 Cohesion: 0.05
 Nodes (36): Brand, Header, Homepage hero, Homepage sections (below the hero), Interaction, Maison Sabra design reference, Palette and typography, Conventions (+28 more)
 
+### Community 13 - "perf.mjs"
+Cohesion: 0.40
+Nodes (4): audit, reports, started, summary
+
+### Community 14 - "perf-api.mjs"
+Cohesion: 0.40
+Nodes (4): origin, paths, rows, tenant
+
 ### Community 15 - "./Base.astro"
-Cohesion: 0.07
-Nodes (35): @fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url, @fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url, ../../components/AdminShell.astro, ../components/AnnouncementBar.astro, ../../components/CartDrawer.astro, ../components/ContactCta.astro, ../../components/FloatingCart.astro, ../components/Footer.astro (+27 more)
+Cohesion: 0.06
+Nodes (39): @fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url, @fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url, ../../components/AdminShell.astro, ../components/AnnouncementBar.astro, ../../components/CartDrawer.astro, ../components/ContactCta.astro, ../../components/FloatingCart.astro, ../components/Footer.astro (+31 more)
 
 ### Community 16 - "Astro Starter Kit: Minimal"
-Cohesion: 0.40
-Nodes (4): Astro Starter Kit: Minimal, 🧞 Commands, 🚀 Project Structure, 👀 Want to learn more?
+Cohesion: 0.20
+Nodes (8): GitHub Actions, Store API timing, Storefront performance, What fails the check, Astro Starter Kit: Minimal, 🧞 Commands, 🚀 Project Structure, 👀 Want to learn more?
 
 ### Community 17 - "tsconfig.json"
 Cohesion: 0.50
 Nodes (3): exclude, extends, include
 
+### Community 28 - "review-audio.ts"
+Cohesion: 0.70
+Nodes (4): enhance(), icon(), scan(), time()
+
 ## Knowledge Gaps
-- **146 isolated node(s):** `name`, `type`, `version`, `node`, `dev` (+141 more)
+- **167 isolated node(s):** `env`, `mediaDomains`, `name`, `type`, `version` (+162 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `./Hero.astro` connect `events.js` to `app.js`, `cms.ts`, `copy.js`, `./Base.astro`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
-- **Why does `init()` connect `app.js` to `cart.ts`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
-- **Why does `buildRecs()` connect `cart.ts` to `Layout.astro`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
-- **Are the 34 inferred relationships involving `$()` (e.g. with `init()` and `acceptUpsell()`) actually correct?**
-  _`$()` has 34 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 13 inferred relationships involving `init()` (e.g. with `$()` and `addToCart()`) actually correct?**
-  _`init()` has 13 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `name`, `type`, `version` to the rest of the system?**
-  _146 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `lucide-static` connect `events.js` to `dependencies`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `dependencies` connect `dependencies` to `events.js`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Why does `buildRecs()` connect `index.astro` to `cart.ts`, `Layout.astro`?**
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Are the 35 inferred relationships involving `$()` (e.g. with `init()` and `acceptUpsell()`) actually correct?**
+  _`$()` has 35 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 3 inferred relationships involving `init()` (e.g. with `variant()` and `$()`) actually correct?**
+  _`init()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `env`, `mediaDomains`, `name` to the rest of the system?**
+  _167 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07415730337078652 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06808510638297872 - nodes in this community are weakly interconnected._

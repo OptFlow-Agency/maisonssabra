@@ -16,8 +16,8 @@ const { products, heading, intro } = Astro.props;
         <a class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold tracking-[0.14em] text-burgundy uppercase underline decoration-gold decoration-1 underline-offset-[0.5em] hover:text-rose-dusty" href="/boutique">Voir toute la boutique <span aria-hidden="true">→</span></a>
       </div>
       <!-- Cards stretch to the row height and pin the price row to the bottom, so prices line up whatever the name length. -->
-      <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-4 md:gap-3 lg:gap-3">
-        {products.map((p, i) => <li><ProductCard product={p} eager={i < 2} /></li>)}
+      <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-4 md:gap-4 lg:gap-6">
+        {products.map((p, i) => <li><ProductCard product={p} eager={i < 2} showDescription={false} /></li>)}
       </ul>
     </div>
   </section>

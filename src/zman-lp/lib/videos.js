@@ -1,20 +1,17 @@
 /**
  * Vidéos « Le sac en mouvement » du produit (CMS : onglet Content → Showcase videos, 5 Mo max chacune).
- * Partagé par le rendu serveur (Hero.astro) et le changement de coloris (app.js). Sans vidéo produit, les films de la collection prennent le relais.
+ * Partagé par le rendu serveur (Hero.astro) et le changement de coloris (app.js). Sans vidéo produit, le film de la Maison prend le relais.
  */
 import { esc } from "./copy.js";
 
-// Collection films fill the showcase when the selected model has no CMS clips.
+// The brand film fills the showcase when the selected model has no CMS clips.
 export function showcaseVideos(model) {
   if (model.videos?.length) return model.videos;
-  const clips = model.collection === "bladi"
-    ? [["maisonsabra-craft", "Le savoir-faire de Maison Sabra"]]
-    : [["zman-ugc-3", "La collection Z’man portée"], ["zman-deballage-rouge", "Le coffret Z’man rouge"]];
-  return clips.map(([file, caption]) => ({
-    url: `/assets/videos/${file}.mp4`,
-    poster: `/assets/videos/${file}.jpg`,
-    caption,
-  }));
+  return [{
+    url: "/assets/videos/maisonsabra-craft.mp4",
+    poster: "/assets/videos/maisonsabra-craft.jpg",
+    caption: "Le savoir-faire de Maison Sabra",
+  }];
 }
 
 export function videosHtml(videos) {
