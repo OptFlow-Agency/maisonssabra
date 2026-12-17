@@ -22,7 +22,7 @@ export function showcaseItemsHtml(showcase?: CmsShowcase | null) {
     const dimensions = `${item.width ? ` width="${Number(item.width)}"` : ''}${item.height ? ` height="${Number(item.height)}"` : ''}`;
     let media;
     if (item.kind === 'video') {
-      media = `<button type="button" class="showcase-preview" aria-label="Lire la vidéo : ${label}"><video muted playsinline aria-hidden="true" preload="${item.poster ? 'none' : 'metadata'}"${item.poster ? ` poster="${esc(item.poster)}"` : ''} src="${esc(item.url)}"${dimensions}></video></button>`;
+      media = `<button type="button" class="showcase-preview" aria-label="Lire la vidéo : ${label}"><video muted loop playsinline aria-hidden="true" preload="${item.poster ? 'none' : 'metadata'}"${item.poster ? ` poster="${esc(item.poster)}"` : ''} src="${esc(item.url)}"${dimensions}></video></button>`;
     } else {
       const sizes = Object.entries(item.sizes || {}).filter(([, url]) => url).map(([width, url]) => `${esc(url)} ${width}w`).join(', ');
       media = `<img src="${esc(item.sizes?.[800] || item.url)}"${sizes ? ` srcset="${sizes}" sizes="(min-width: 768px) 32vw, 100vw"` : ''} alt="${label}"${dimensions} loading="lazy" decoding="async" draggable="false" />`;
@@ -40,12 +40,37 @@ export function initShowcase(section: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const player = section.querySelector<HTMLDialogElement>('.showcase-player')!;
   const video = player.querySelector('video')!;
+  const visible = new Set<HTMLVideoElement>();
+  const syncPreviews = () => {
+    for (const preview of visible) {
+      if (document.hidden || player.open || reduce.matches) {
+        preview.pause();
+      } else if (preview.paused) {
+        preview.muted = true;
+        preview.play().catch(() => { /* The play button still opens the full player. */ });
+      }
+    }
+  };
+  const previews = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const preview = entry.target as HTMLVideoElement;
+      if (entry.intersectionRatio >= 0.5 && track.contains(preview)) {
+        visible.add(preview);
+      } else {
+        visible.delete(preview);
+        preview.pause();
+      }
+    }
+    syncPreviews();
+  }, { threshold: 0.5 });
+  reduce.addEventListener('change', syncPreviews);
   player.querySelector('button')!.onclick = () => player.close();
   player.addEventListener('click', e => { if (e.target === player) player.close(); });
   player.addEventListener('close', () => {
     video.pause();
     video.removeAttribute('src');
     video.load();
+    syncPreviews();
   });
   let dragged = false;
   track.addEventListener('click', e => {
@@ -54,6 +79,7 @@ export function initShowcase(section: HTMLElement) {
     if (!preview) return;
     video.src = preview.src;
     player.showModal();
+    syncPreviews();
     video.play().catch(() => { /* Native controls remain available. */ });
   });
   const sync = () => {
@@ -149,13 +175,19 @@ export function initShowcase(section: HTMLElement) {
   track.addEventListener('pointerup', stop);
   track.addEventListener('pointercancel', stop);
   track.addEventListener('lostpointercapture', stop);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    syncPreviews();
+  });
   const refresh = () => {
     if (player.open) player.close();
     track.classList.toggle('is-looping', track.children.length === 3);
     drag = null;
     track.classList.remove('is-dragging');
     reset();
+    previews.disconnect();
+    visible.clear();
+    track.querySelectorAll('.showcase-preview video').forEach(preview => previews.observe(preview));
     track.scrollLeft = 0;
     requestAnimationFrame(sync);
   };

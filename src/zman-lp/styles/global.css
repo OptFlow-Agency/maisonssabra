@@ -780,7 +780,7 @@ em,blockquote{font-synthesis:none}
 .rv-done{margin:24px 0 0;padding:16px 18px;border:1px solid rgba(169,132,64,.4);background:#fff;font-weight:500;color:var(--espresso)}
 .rv-done:focus{outline:none}
 @media(prefers-reduced-motion:reduce){.rv-stars-row label{transition:none}}
-.tcar-write{margin-right:auto;display:inline-flex;align-items:center;min-height:44px;font:600 13px/1.2 var(--label);color:#78143a;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.35em;text-decoration-thickness:1px}
+.tcar-write{display:inline-flex;align-items:center;min-height:44px;font:600 13px/1.2 var(--label);color:#78143a;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.35em;text-decoration-thickness:1px}
 .tcar-write:hover{color:#4d0206;text-decoration-color:#78143a}
 #avis{scroll-margin-top:16px}
 

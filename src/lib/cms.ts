@@ -143,7 +143,15 @@ const browser = typeof window !== "undefined";
 // Display data may be a little stale (the CDN holds it ~60 s anyway); the browser re-reads sooner so the cart notices an offer going off.
 const TTL = browser ? 20_000 : 10_000;
 
-export const fetchProducts = (q = "") => cached(`products${q}`, TTL, () => request<CmsProduct[]>(`products${q}`));
+// Only share concurrent reads. A completed process-local copy could survive a CDN purge.
+const pendingProducts = new Map<string, Promise<CmsProduct[]>>();
+export function fetchProducts(q = "") {
+  const pending = pendingProducts.get(q);
+  if (pending) return pending;
+  const result = request<CmsProduct[]>(`products${q}`).finally(() => pendingProducts.delete(q));
+  pendingProducts.set(q, result);
+  return result;
+}
 export const fetchSettings = () => cached("settings", TTL, () => request<CmsSettings | null>("settings"));
 export const fetchOffers = () => cached("offers", TTL, () => request<CmsOffer[]>("offers"));
 export const fetchPromos = () => cached("promos", TTL, () => request<CmsPromo[]>("promos"));

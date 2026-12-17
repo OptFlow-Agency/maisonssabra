@@ -96,34 +96,7 @@ async function fromDb(collection) {
   return out;
 }
 
-const cache = new Map();
-// Une modification dans le CRM apparaît au plus ~30 s après (au lieu d'attendre un redémarrage du serveur).
-const TTL = 30_000;
-/**
- * Produits d'une collection du CRM (« zman », « bladi »…). Dans le navigateur : vide (le catalogue est dans la page).
- * Copie périmée : servie tout de suite pendant qu'une nouvelle lecture se fait derrière (le rendu n'attend jamais le CRM
- * une fois la première lecture réussie) ; elle n'est remplacée que si la nouvelle lecture réussit.
- */
+// The tagged page and CRM response provide caching across requests.
 export function loadCollection(collection) {
-  if (typeof window !== "undefined") return Promise.resolve([]);
-  const hit = cache.get(collection);
-  if (hit?.ok) {
-    if (Date.now() - hit.at > TTL && !hit.refreshing) {
-      hit.refreshing = true;
-      fromDb(collection).then(
-        (rows) => cache.set(collection, { value: Promise.resolve(rows), at: Date.now(), ok: true }),
-        () => { hit.refreshing = false; hit.at = Date.now(); } // CRM injoignable : on garde la copie et on réessaie plus tard
-      );
-    }
-    return hit.value;
-  }
-  if (hit) return hit.value; // première lecture en cours
-  // Un échec n'est pas gardé en cache : la requête suivante réessaie au lieu d'échouer jusqu'au redémarrage.
-  const entry = { value: null, at: Date.now(), ok: false };
-  entry.value = fromDb(collection).then(
-    (rows) => { entry.ok = true; entry.at = Date.now(); return rows; },
-    (e) => { cache.delete(collection); throw e; }
-  );
-  cache.set(collection, entry);
-  return entry.value;
+  return typeof window !== "undefined" ? Promise.resolve([]) : fromDb(collection);
 }

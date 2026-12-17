@@ -1,3 +1,4 @@
+import { catalogTag } from "./catalog-cache";
 import { showcaseFromProduct } from "./product-showcase";
 import { fallback, registerSizes, type Collection, type Product } from "../data/products";
 import { cmsEnabled, fetchProducts, type CmsProduct } from "./cms";
@@ -60,6 +61,8 @@ export async function getCatalog(): Promise<Product[]> {
   return (await getCatalogSnapshot()).products;
 }
 
-/** Product pages are rendered per request; let a CDN keep them for a minute so CMS edits are live almost at once. */
-export const cacheShort = (res: ResponseInit & { headers: Headers }) =>
+/** Cache between edits, with a short expiry if a save notification fails. */
+export const cacheShort = (res: ResponseInit & { headers: Headers }) => {
+  res.headers.set("Vercel-Cache-Tag", catalogTag);
   res.headers.set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+};
