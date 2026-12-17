@@ -25,11 +25,15 @@ const chev = `<span class="pdp-acc-chev" aria-hidden="true">${ChevronDown}</span
 <section class="hero" id="hero" data-model={initial.id} aria-labelledby="h1">
       <div class="hero-gallery" aria-label="Galerie photo du modèle sélectionné">
         <div class="g-main">
-          <span class="best-badge">{initial.collection === "bladi" ? "Fait main au Maroc" : "Atelier de Casablanca"}</span>
-          <div class="g-track" id="g-track" tabindex="0" aria-roledescription="carrousel" aria-label="Photos du sac" role="group"><div class="g-slide"><img src={first.src} alt={first.alt} width={first.w} height={first.h} fetchpriority="high" /></div></div>
-          <button class="g-nav g-prev" id="g-prev" type="button" aria-label="Photo précédente">‹</button>
-          <button class="g-nav g-next" id="g-next" type="button" aria-label="Photo suivante">›</button>
-          <div class="g-count" id="g-count" aria-live="polite"></div>
+          <div class="g-viewport">
+            <div class="g-track" id="g-track" tabindex="0" aria-roledescription="carrousel" aria-label="Photos du sac" role="group"><div class="g-slide"><img src={first.src} alt={first.alt} width={first.w} height={first.h} fetchpriority="high" /></div></div>
+            <button class="g-nav g-prev" id="g-prev" type="button" aria-label="Photo précédente">‹</button>
+            <button class="g-nav g-next" id="g-next" type="button" aria-label="Photo suivante">›</button>
+          </div>
+          <div class="g-caption">
+            <span class="best-badge">{initial.collection === "bladi" ? "Fait main au Maroc" : "Atelier de Casablanca"}</span>
+            <div class="g-count" id="g-count" aria-live="polite"></div>
+          </div>
         </div>
 
         <div class="g-thumbs" id="g-thumbs" role="group" aria-label="Photos du modèle sélectionné">{initial.images.map((im,i)=><button type="button" class="g-thumb" data-i={i} aria-label={`Voir la photo ${i+1}`} aria-current={i===0 ? "true" : "false"}><img src={im.thumb ?? im.src} alt="" width="64" height="64" loading="lazy"/></button>)}</div>

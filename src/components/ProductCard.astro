@@ -2,7 +2,7 @@
 import type { Product } from "../data/products";
 import { discount, srcset, variant } from "../data/products";
 import { fmtMad } from "../lib/offer";
-import { Heart, ShoppingBag } from "lucide-static";
+import { ShoppingBag } from "lucide-static";
 /** `subgrid` is kept for callers; cards now align by stretching to equal height, with the price row pinned to the bottom. */
 interface Props { product: Product; eager?: boolean; subgrid?: boolean; showDescription?: boolean }
 const { product: p, eager = false, showDescription = true } = Astro.props;
@@ -31,10 +31,6 @@ const bag = ShoppingBag.replace(/\swidth="\d+"/, ' width="18"').replace(/\sheigh
     <span class:list={["pointer-events-none absolute top-2.5 left-2.5 px-2 py-1 text-[0.5625rem] leading-tight font-semibold tracking-wider uppercase tabular-nums",
       pct > 0 ? "bg-burgundy text-white" : p.stock ? "bg-[#896628] text-white" : "bg-ivory text-rose-dusty"]}>{tag}</span>
   )}
-  <button type="button" data-favorite={p.slug} aria-pressed="false" aria-label={`Favori : ${p.name}`}
-    class="group/heart absolute top-0.5 right-0.5 grid size-11 cursor-pointer place-items-center text-burgundy">
-    <span class="grid size-7 place-items-center rounded-full bg-white/95 transition-colors group-hover/heart:bg-white [&>svg]:size-3.5 group-aria-pressed/heart:[&>svg]:fill-current" aria-hidden="true" set:html={Heart}></span>
-  </button>
 
   <div class="flex flex-1 flex-col p-[clamp(0.625rem,6cqw,1.25rem)]">
     <p class="m-0 truncate text-[clamp(0.5625rem,3cqw,0.625rem)] leading-normal font-semibold tracking-[0.12em] text-[#896628] uppercase">{collection}</p>
@@ -73,26 +69,6 @@ const bag = ShoppingBag.replace(/\swidth="\d+"/, ' width="18"').replace(/\sheigh
   </div>
 </article>
 <script>
-  // Keep favorites on this device, with an in-page fallback if storage is blocked.
-  const favorites = document.querySelectorAll<HTMLButtonElement>("[data-favorite]");
-  for (const button of favorites) {
-    const key = `maisonsabra:favorite:${button.dataset.favorite}`;
-    try {
-      button.setAttribute("aria-pressed", String(localStorage.getItem(key) === "1"));
-    } catch { /* Storage unavailable. */ }
-
-    button.addEventListener("click", () => {
-      const saved = button.getAttribute("aria-pressed") !== "true";
-      for (const other of favorites) {
-        if (other.dataset.favorite === button.dataset.favorite) other.setAttribute("aria-pressed", String(saved));
-      }
-      try {
-        if (saved) localStorage.setItem(key, "1");
-        else localStorage.removeItem(key);
-      } catch { /* Keep the current page state. */ }
-    });
-  }
-
   // Colour previews: a swatch swaps the card photo (the link still opens the product).
   document.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>("[data-swatch]");
